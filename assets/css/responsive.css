@@ -1,0 +1,21 @@
+/* Penyesuaian dari layar kecil ke besar: 640, 960, dan 1280 px. Berlaku untuk semua tema dan layout. */
+
+@media (min-width: 640px) {
+  .skills { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .facts { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+  .article { display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: 24px; }
+  .footer__row { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 32px; }
+  .footer__columns { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr); }
+}
+
+@media (min-width: 760px) {
+  .detail__columns { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 48px; }
+  .detail__gallery { columns: 2; column-gap: 20px; display: block; }
+  .detail__gallery li { break-inside: avoid; margin-bottom: 20px; }
+}
+
+@media (min-width: 960px) {
+  /* Judul di kiri tetap terlihat selama isi bagiannya dibaca. */
+  .wrap--split { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 48px; }
+  .wrap--split .section__head { position: sticky; top: calc(var(--header-height) + 32px); align-self: start; margin-bottom: 0; }
+}

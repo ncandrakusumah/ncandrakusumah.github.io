@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Customizer</title>
+  <link rel="icon" href="favicon.ico" sizes="32x32">
+  <link rel="icon" href="assets/icons/icon.svg" type="image/svg+xml">
+  <!-- themes.css hanya dipakai untuk font dan contoh warna di kartu tema. -->
+  <link rel="stylesheet" href="assets/css/themes.css">
+  <link rel="stylesheet" href="assets/css/customizer.css">
+</head>
+<body class="is-loading">
+  <header class="topbar">
+    <button type="button" id="menu-toggle" class="btn btn--bare topbar__menu" aria-expanded="false" aria-controls="sidebar">Menu</button>
+    <p class="topbar__name">Customizer</p>
+    <p id="status" class="status" role="status"></p>
+    <button type="button" id="preview-toggle" class="btn topbar__preview" aria-expanded="false" aria-controls="preview">Preview</button>
+    <div class="actions">
+      <button type="button" id="cancel" class="btn" disabled>Cancel</button>
+      <button type="button" id="save" class="btn btn--primary" disabled>Save</button>
+    </div>
+  </header>
+
+  <nav id="sidebar" class="sidebar" aria-label="Menu Customizer">
+    <ul id="menu"></ul>
+    <div class="sidebar__foot">
+      <a id="public-link" href="index.html" target="_blank" rel="noopener">Lihat website publik</a>
+      <p id="version"></p>
+    </div>
+  </nav>
+  <div id="scrim" class="scrim"></div>
+
+  <div id="workspace" class="workspace">
+    <main id="editor" class="editor">
+      <header class="editor__head">
+        <div>
+          <h1 id="panel-title" tabindex="-1"></h1>
+          <p id="panel-intro"></p>
+        </div>
+        <button type="button" id="reset" class="btn" hidden>Reset</button>
+      </header>
+      <div id="panel-body"></div>
+    </main>
+
+    <section id="preview" class="preview" aria-label="Preview website">
+      <div class="preview__bar" role="group" aria-label="Ukuran layar Preview">
+        <button type="button" class="btn btn--bare" data-device="desktop">Desktop</button>
+        <button type="button" class="btn btn--bare" data-device="tablet">Tablet</button>
+        <button type="button" class="btn btn--bare" data-device="phone">Smartphone</button>
+      </div>
+      <div id="preview-stage" class="preview__stage">
+        <iframe id="preview-frame" name="upb-preview" src="index.html" title="Preview website dengan perubahan Anda"></iframe>
+        <p id="preview-problem" class="preview__problem" hidden>Preview tidak bisa dimuat. Pastikan index.html berada di folder yang sama, lalu muat ulang halaman.</p>
+      </div>
+    </section>
+  </div>
+
+  <p id="live" class="sr-only" role="status"></p>
+  <div id="toasts" class="toasts" role="status"></div>
+  <div id="alerts" class="toasts" role="alert"></div>
+  <noscript><p>Customizer membutuhkan JavaScript.</p></noscript>
+
+  <script src="data/site-data.js"></script>
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/utils.js"></script>
+  <script src="assets/js/schema.js"></script>
+  <script src="assets/js/media.js"></script>
+  <script src="assets/js/theme.js"></script>
+  <script src="assets/js/seo.js"></script>
+  <script src="assets/js/portfolio.js"></script>
+  <script src="assets/js/sections.js"></script>
+  <script src="assets/js/storage.js"></script>
+  <script src="assets/js/zip.js"></script>
+  <script src="assets/js/customizer-fields.js"></script>
+  <script src="assets/js/customizer-panels.js"></script>
+  <script src="assets/js/project-manager.js"></script>
+  <script src="assets/js/backup-restore.js"></script>
+  <script src="assets/js/customizer.js"></script>
+</body>
+</html>

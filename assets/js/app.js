@@ -1,0 +1,193 @@
+/*
+ * Menjalankan website publik: membaca data, menggambar bagian, navigasi, dan meta SEO.
+ * Tambahkan ?preview=1 pada alamat untuk melihat juga bagian yang masih kosong.
+ */
+(function (UPB) {
+  'use strict';
+
+  const el = UPB.utils.el;
+
+  let navObserver = null;
+  let rendered = false;
+  let current = null; // hasil gambar terakhir, dipakai halaman detail
+
+  function renderHeader(config, items, t) {
+    const identity = config.identity;
+    const name = identity.brandName || identity.fullName;
+
+    const nav = el('nav', { id: 'site-nav', class: 'nav', 'aria-label': t.mainNav },
+      el('ul', {}, items.map(function (section) {
+        return el('li', {}, el('a', { href: '#' + section.id }, section.navLabel));
+      })));
+    const toggle = el('button', { type: 'button', class: 'nav-toggle', 'aria-expanded': 'false', 'aria-controls': 'site-nav' }, t.menu);
+
+    const header = el('header', { class: 'site-header' },
+      el('div', { class: 'site-header__bar' },
+        el('a', { class: 'brand', href: '#top' },
+          UPB.media.image(config, identity.logo, { alt: name, eager: true, class: 'brand__logo', fallback: function () { return el('span', {}, name); } })),
+        items.length > 0 && toggle, items.length > 0 && nav));
+    return { header: header, nav: nav, toggle: toggle, hasNav: items.length > 0 };
+  }
+
+  function setupNavigation(parts, t, alwaysCompact) {
+    const header = parts.header;
+    // Tinggi header berbeda per layout dan tema; CSS memakainya untuk posisi menu dan gulir.
+    function syncHeight() {
+      document.documentElement.style.setProperty('--header-height', header.offsetHeight + 'px');
+    }
+    if (navObserver) navObserver.disconnect();
+    navObserver = new ResizeObserver(function () { fit(); syncHeight(); });
+    document.documentElement.classList.remove('nav-open');
+    if (!parts.hasNav) { navObserver.observe(header); return; }
+    const nav = parts.nav;
+    const toggle = parts.toggle;
+    const links = Array.from(nav.querySelectorAll('a'));
+
+    function setOpen(open, returnFocus) {
+      header.classList.toggle('is-open', open);
+      document.documentElement.classList.toggle('nav-open', open);
+      toggle.setAttribute('aria-expanded', String(open));
+      toggle.textContent = open ? t.close : t.menu;
+      // Konten di belakang menu tidak bisa dijangkau keyboard selama menu terbuka.
+      document.querySelectorAll('main, .footer').forEach(function (node) { node.inert = open; });
+      if (!open && returnFocus) toggle.focus();
+    }
+
+    /*
+     * Menu menjadi tombol ketika tautannya tidak muat, bukan pada lebar layar tertentu.
+     * Dengan begitu nama panjang atau banyak bagian tidak pernah merusak header.
+     */
+    let lastWidth = 0;
+    function fit() {
+      const bar = header.firstElementChild;
+      if (!parts.hasNav || bar.clientWidth === lastWidth) return;
+      lastWidth = bar.clientWidth;
+      setOpen(false);
+      header.classList.remove('is-compact');
+      header.classList.toggle('is-compact', alwaysCompact || bar.scrollWidth > bar.clientWidth);
+    }
+
+    toggle.addEventListener('click', function () { setOpen(toggle.getAttribute('aria-expanded') !== 'true'); });
+    nav.addEventListener('click', function (event) { if (event.target.closest('a')) setOpen(false); });
+    header.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape' && header.classList.contains('is-open')) setOpen(false, true);
+    });
+
+    navObserver.observe(header);
+    if (document.fonts) document.fonts.ready.then(function () { lastWidth = 0; fit(); syncHeight(); });
+
+    // Menandai bagian yang sedang dibaca di menu.
+    const observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        const target = links.find(function (a) { return a.hash === '#' + entry.target.id; });
+        if (!target) return;
+        if (entry.isIntersecting) target.setAttribute('aria-current', 'true');
+        else target.removeAttribute('aria-current');
+      });
+    }, { rootMargin: '-45% 0px -54% 0px' });
+    document.querySelectorAll('main > section').forEach(function (node) { observer.observe(node); });
+  }
+
+  function render(input, options) {
+    const config = UPB.schema.normalize(input);
+    const t = UPB.strings(config.seo.language);
+    const preview = Boolean(options && options.preview);
+
+    const shown = config.sections.filter(function (section) {
+      return section.enabled && (preview || UPB.sections.hasContent(section, config));
+    });
+    const ctx = {
+      config: config, t: t,
+      onAddProject: options && options.onAddProject,
+      navItems: shown.filter(function (section) { return section.showInNav && section.navLabel; }),
+      isShown: function (id) { return shown.some(function (section) { return section.id === id; }); }
+    };
+
+    UPB.theme.apply(config);
+    UPB.seo.apply(document, config);
+
+    const parts = renderHeader(config, ctx.navItems, t);
+    const main = el('main', { id: 'main', tabindex: '-1' },
+      // Halaman tetap punya H1 walaupun Hero dinonaktifkan.
+      !ctx.isShown('hero') && el('h1', { class: 'sr-only' }, config.identity.fullName),
+      shown.filter(function (s) { return s.id !== 'footer'; }).map(function (s) { return UPB.sections.render(s, ctx); }));
+    const footer = shown.find(function (s) { return s.id === 'footer'; });
+
+    const app = document.getElementById('app');
+    app.replaceChildren(
+      el('a', { class: 'skip-link', href: '#main' }, t.skip), parts.header, main);
+    if (footer) app.appendChild(UPB.sections.render(footer, ctx));
+    setupNavigation(parts, t, config.layout.nav === 'minimal');
+
+    current = { config: config, preview: preview, forced: (options && options.detail) || '' };
+    syncDetail(false);
+
+    // Konten dibuat oleh skrip, jadi tautan #bagian dari alamat digulir ulang pada gambar pertama saja.
+    const first = !rendered;
+    rendered = true;
+    if (first && location.hash.length > 1) {
+      const target = document.getElementById(location.hash.slice(1));
+      if (target) target.scrollIntoView();
+    }
+  }
+
+  /*
+   * Halaman detail mengikuti alamat #project-<slug>, sehingga bisa dibagikan dan tombol Back menutupnya.
+   * Di Customizer, proyek yang sedang diedit dibuka paksa tanpa mengubah alamat.
+   */
+  function syncDetail(fromNavigation) {
+    const config = current.config;
+    const forced = config.projects.find(function (project) { return project.id === current.forced; });
+    if (forced) {
+      UPB.portfolio.openDetail(config, forced, { modal: false, onClose: function () { current.forced = ''; UPB.portfolio.closeDetail(); } });
+      return;
+    }
+    const match = /^#project-(.+)$/.exec(location.hash);
+    const project = match && config.projects.find(function (item) { return item.slug === match[1] && (item.visible || current.preview); });
+    if (!project) { UPB.portfolio.closeDetail(); return; }
+    const title = document.title;
+    UPB.portfolio.openDetail(config, project, {
+      modal: true,
+      onClose: function () {
+        document.title = title;
+        if (fromNavigation) { history.back(); return; }
+        // Pengunjung datang langsung ke alamat proyek: tidak ada halaman sebelumnya untuk dituju.
+        history.replaceState(null, '', location.pathname + location.search);
+        UPB.portfolio.closeDetail();
+      }
+    });
+    document.title = project.title + ' – ' + (config.identity.brandName || config.identity.fullName);
+  }
+  window.addEventListener('hashchange', function () {
+    if (!current) return;
+    if (!/^#project-/.test(location.hash)) UPB.seo.apply(document, current.config);
+    syncDetail(true);
+  });
+
+  /*
+   * Preview di dalam Customizer: konten dikirim lewat pesan, bukan dibaca dari site-data.js.
+   * Hanya halaman induk dari website yang sama yang boleh mengirim.
+   */
+  function startPreview() {
+    window.addEventListener('message', function (event) {
+      const trusted = event.source === window.parent && (event.origin === location.origin || location.protocol === 'file:');
+      const data = event.data;
+      if (!trusted || !data || data.type !== 'upb-preview') return;
+      UPB.media.setLocal(data.blobs);
+      render(data.config, {
+        preview: true, detail: data.detail,
+        onAddProject: function (section) { window.parent.postMessage({ type: 'upb-add-project', section: section.id }, '*'); }
+      });
+      if (data.scrollTo) {
+        const target = document.getElementById(data.scrollTo);
+        if (data.scrollTo === 'hero') window.scrollTo({ top: 0, behavior: 'instant' });
+        else if (target) target.scrollIntoView({ behavior: 'instant' });
+      }
+    });
+    window.parent.postMessage({ type: 'upb-preview-ready' }, '*');
+  }
+
+  UPB.app = { render: render };
+  if (window.name === 'upb-preview' && window.parent !== window) startPreview();
+  else render(window.UPB_SITE_DATA, { preview: new URLSearchParams(location.search).get('preview') === '1' });
+})(window.UPB);

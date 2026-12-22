@@ -1,0 +1,115 @@
+/*
+ * Variasi layout. Setiap pilihan di Layout Settings menjadi atribut data-layout-* pada <html>.
+ * Aturan di sini hanya mengatur susunan; warna dan karakter visual ada di themes.css.
+ */
+
+/* ---------- Navigasi: inline (bawaan), centered, minimal ---------- */
+[data-layout-nav="centered"] .site-header:not(.is-compact) .site-header__bar { flex-direction: column; justify-content: center; gap: 0; height: auto; padding-block: 10px 6px; }
+[data-layout-nav="centered"] .nav ul { justify-content: center; }
+
+/* ---------- Hero: split ---------- */
+[data-layout-hero="split"] .hero { display: grid; }
+[data-layout-hero="split"] .hero__visual { display: flex; align-items: flex-end; }
+
+/* ---------- Hero: centered ---------- */
+[data-layout-hero="centered"] .hero { display: flex; flex-direction: column; align-items: center; }
+[data-layout-hero="centered"] .hero__text { max-width: 980px; text-align: center; padding-bottom: 48px; }
+[data-layout-hero="centered"] .hero__tagline { margin-inline: auto; }
+[data-layout-hero="centered"] .hero__actions { justify-content: center; }
+[data-layout-hero="centered"] .portrait { width: min(72vw, 340px); }
+
+/* ---------- Hero: full background image ---------- */
+[data-layout-hero="background"] .hero { display: grid; align-items: end; min-height: min(calc(100vh - var(--header-height)), 820px); isolation: isolate; }
+.hero__background { position: absolute; inset: 0; z-index: -1; overflow: hidden; background: var(--hero-field); }
+.hero__background img { width: 100%; height: 100%; object-fit: cover; }
+.hero__background::after {
+  content: ""; position: absolute; inset: 0;
+  background:
+    linear-gradient(to top, color-mix(in srgb, var(--bg) 70%, transparent), transparent 80%),
+    color-mix(in srgb, var(--bg) var(--overlay, 60%), transparent);
+}
+/* Di atas foto, jabatan memakai warna teks penuh agar selalu terbaca. */
+[data-layout-hero="background"] .hero__role { color: var(--text); }
+
+/* ---------- Hero: editorial ---------- */
+[data-layout-hero="editorial"] .hero { display: grid; row-gap: 0; padding-top: clamp(36px, 5vw, 72px); }
+[data-layout-hero="editorial"] .hero__text { padding-block: 0 48px; }
+[data-layout-hero="editorial"] .hero__name { --hero-size: clamp(3rem, 13vw, 10rem); line-height: 0.92; }
+
+@media (min-width: 960px) {
+  [data-layout-hero="split"] .hero { grid-template-columns: minmax(0, 1fr) minmax(0, 0.92fr); column-gap: 48px; min-height: min(calc(100vh - var(--header-height)), 780px); }
+  [data-layout-hero="split"] .hero__text { --name-space: 48cqw; align-self: center; }
+
+  /* Nama membentang selebar halaman; foto dan teks pendukung berbagi baris di bawahnya. */
+  [data-layout-hero="editorial"] .hero { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: 64px; }
+  [data-layout-hero="editorial"] .hero__text { display: contents; }
+  [data-layout-hero="editorial"] .hero__name { grid-column: 1 / -1; margin-bottom: clamp(32px, 4vw, 64px); }
+  [data-layout-hero="editorial"] .hero__visual { grid-column: 1; grid-row: 2 / span 4; }
+  [data-layout-hero="editorial"] .hero__role,
+  [data-layout-hero="editorial"] .hero__tagline,
+  [data-layout-hero="editorial"] .hero__actions { grid-column: 2; }
+  [data-layout-hero="editorial"] .hero__role { grid-row: 2; align-self: end; margin-top: 0; }
+  [data-layout-hero="editorial"] .hero__tagline { grid-row: 3; font-size: clamp(1.375rem, 2vw, 1.75rem); line-height: 1.4; }
+  [data-layout-hero="editorial"] .hero__actions { grid-row: 4; margin-bottom: 72px; }
+  [data-layout-hero="editorial"] .hero { grid-template-rows: auto 1fr auto auto; }
+}
+
+/* ---------- Project Grid: grid-3 (bawaan), grid-2, masonry, list ---------- */
+@media (min-width: 640px) {
+  [data-layout-projects^="grid"] .projects { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  [data-layout-projects="masonry"] .projects { display: block; columns: 2; column-gap: 28px; }
+  [data-layout-projects="list"] .project { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 32px; }
+  [data-layout-projects="list"] .project__body { padding-top: 0; }
+}
+@media (min-width: 1100px) {
+  [data-layout-projects="grid-3"] .projects { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  [data-layout-projects="masonry"] .projects { columns: 3; }
+}
+/* Masonry memakai proporsi asli gambar. */
+[data-layout-projects="masonry"] .project { break-inside: avoid; margin-bottom: 40px; }
+[data-layout-projects="masonry"] .project__media:has(img) { aspect-ratio: auto; }
+[data-layout-projects="masonry"] .project__media img { height: auto; }
+[data-layout-projects="list"] .project + .project { padding-top: clamp(32px, 4vw, 48px); border-top: 1px solid var(--line); }
+/* Satu proyek saja: gambar dan teks bersebelahan, supaya kolom lain tidak kosong. */
+@media (min-width: 640px) {
+  :root:not([data-layout-projects="list"]) .projects:has(> :only-child) { display: block; columns: auto; }
+  :root:not([data-layout-projects="list"]) .project:only-child { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px; align-items: center; margin: 0; }
+}
+
+/* ---------- About: photo-side, photo-top, text-only ---------- */
+.about--photo { display: grid; gap: 32px; }
+.about__photo .portrait { width: min(100%, 280px); border-radius: var(--radius); }
+[data-layout-about="photo-top"] .about__photo .portrait { width: 100%; aspect-ratio: 16 / 9 !important; }
+@media (min-width: 640px) {
+  [data-layout-about="photo-side"] .about--photo { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 40px; }
+}
+
+/* ---------- Skills: grouped, tags, bars ---------- */
+[data-layout-skills="grouped"] .skills__group li,
+[data-layout-skills="bars"] .skills__group li { padding: 8px 0; border-top: 1px solid var(--line); }
+[data-layout-skills="tags"] .skills { grid-template-columns: minmax(0, 1fr); }
+[data-layout-skills="tags"] .skills__group ul { display: flex; flex-wrap: wrap; gap: 10px; }
+[data-layout-skills="tags"] .skills__group li { padding: 6px 16px; border: 1px solid var(--muted); border-radius: var(--radius); }
+[data-layout-skills="bars"] .skills__group li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: center; }
+.level { display: block; height: 8px; border-radius: var(--radius); background: var(--line); overflow: hidden; }
+.level span { display: block; height: 100%; background: var(--primary-text); }
+
+/* ---------- Experience: timeline (bawaan), list ---------- */
+[data-layout-experience="list"] .timeline__item { padding: 20px 0; border-left: 0; border-top: 1px solid var(--line); }
+[data-layout-experience="list"] .timeline__item::before { content: none; }
+@media (min-width: 640px) {
+  [data-layout-experience="list"] .timeline__item { display: grid; grid-template-columns: 12rem minmax(0, 1fr); gap: 24px; }
+}
+
+/* ---------- Services: cards, list ---------- */
+@media (min-width: 640px) {
+  [data-layout-services="cards"] .services { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+[data-layout-services="list"] .services { gap: 0; }
+[data-layout-services="list"] .service { padding: 28px 0; border-radius: 0; border-top: 1px solid var(--line); background: none; color: inherit; }
+
+/* ---------- Contact: split (bawaan), centered ---------- */
+[data-layout-contact="centered"] .section--contact .wrap { display: block; text-align: center; }
+[data-layout-contact="centered"] .section--contact .section__head { position: static; margin-bottom: 40px; }
+[data-layout-contact="centered"] .section--contact .section__intro { margin-inline: auto; }
+[data-layout-contact="centered"] .section--contact .links { justify-content: center; }

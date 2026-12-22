@@ -1,0 +1,259 @@
+/*
+ * Font, token warna, dan karakter visual ketiga tema.
+ * Browser hanya mengunduh font milik tema yang dipakai.
+ */
+
+@font-face {
+  font-family: "Archivo"; font-style: normal; font-weight: 100 900; font-stretch: 62% 125%; font-display: swap;
+  src: url("../fonts/archivo-latin-ext-wdth-normal.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Archivo"; font-style: normal; font-weight: 100 900; font-stretch: 62% 125%; font-display: swap;
+  src: url("../fonts/archivo-latin-wdth-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Source Sans 3"; font-style: normal; font-weight: 200 900; font-display: swap;
+  src: url("../fonts/source-sans-3-latin-ext-wght-normal.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Source Sans 3"; font-style: normal; font-weight: 200 900; font-display: swap;
+  src: url("../fonts/source-sans-3-latin-wght-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Bricolage Grotesque"; font-style: normal; font-weight: 200 800; font-display: swap;
+  src: url("../fonts/bricolage-grotesque-latin-ext-wght-normal.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Bricolage Grotesque"; font-style: normal; font-weight: 200 800; font-display: swap;
+  src: url("../fonts/bricolage-grotesque-latin-wght-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "DM Sans"; font-style: normal; font-weight: 100 1000; font-display: swap;
+  src: url("../fonts/dm-sans-latin-ext-wght-normal.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "DM Sans"; font-style: normal; font-weight: 100 1000; font-display: swap;
+  src: url("../fonts/dm-sans-latin-wght-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Instrument Sans"; font-style: normal; font-weight: 400 700; font-display: swap;
+  src: url("../fonts/instrument-sans-latin-ext-wght-normal.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Instrument Sans"; font-style: normal; font-weight: 400 700; font-display: swap;
+  src: url("../fonts/instrument-sans-latin-wght-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* ---------- Token yang sama untuk semua tema ---------- */
+:root {
+  --gutter: clamp(20px, 5vw, 64px);
+  --header-height: 72px;
+  --ease: 180ms ease;
+}
+
+/* ================================================================
+   Tema A: Dark Premium Executive
+   Grid teratur, permukaan navy, satu bidang oranye yang tegas.
+   ================================================================ */
+:root, [data-theme="executive"] {
+  color-scheme: dark;
+  --bg: #0B1424;
+  --text: #F3F5F8;
+  --muted: #9AA8BA;
+  --line: #2A3C55;
+  --primary: #F28C28;
+  --on-primary: #0B1424;
+  --primary-text: #F28C28;
+  --secondary: #14243A;
+  --on-secondary: #F3F5F8;
+  --secondary-text: #9AA8BA;
+  --surface: var(--secondary);
+  --on-surface: var(--on-secondary);
+  --muted-on-surface: #9AA8BA;
+  --field: var(--primary);
+  --on-field: var(--on-primary);
+  --hero-field: linear-gradient(to right, var(--surface) 62%, var(--primary) 62%);
+
+  --font-display: "Archivo", "Arial", sans-serif;
+  --font-body: "Source Sans 3", "Segoe UI", sans-serif;
+  --display-weight: 620;
+  --display-width: 112%;
+  --hero-size: clamp(2.75rem, 5.6vw + 1rem, 5.5rem);
+  --radius: 4px;
+  --content: 1240px;
+  --section-space: clamp(64px, 9vw, 128px);
+}
+
+/* Bidang warna utama menyentuh tepi layar; potret berdiri di garis batasnya. */
+[data-theme="executive"] .hero__visual::before { content: ""; background: var(--primary); }
+[data-theme="executive"][data-layout-hero="split"] .hero__visual { padding-top: 40px; margin-right: calc(-1 * var(--gutter)); padding-right: var(--gutter); }
+[data-theme="executive"][data-layout-hero="split"] .hero__visual::before { inset: 0 0 0 42%; }
+[data-theme="executive"][data-layout-hero="centered"] .hero__visual::before { inset: 45% -100vw 0; }
+[data-theme="executive"][data-layout-hero="editorial"] .hero__visual { padding-top: 40px; }
+[data-theme="executive"][data-layout-hero="editorial"] .hero__visual::before { inset: 0 45% 0 -100vw; }
+@media (min-width: 960px) {
+  [data-theme="executive"][data-layout-hero="split"] .hero { padding-right: 0; }
+  [data-theme="executive"][data-layout-hero="split"] .hero__visual { margin-right: 0; padding-top: 56px; }
+  [data-theme="executive"][data-layout-hero="split"] .portrait { width: min(100%, 500px); }
+}
+
+/* ================================================================
+   Tema B: Creative Experimental
+   Judul sangat besar, bidang warna, gradient, dan grid tidak seragam.
+   ================================================================ */
+[data-theme="creative"] {
+  color-scheme: light;
+  --bg: #F6F2FF;
+  --text: #1A1033;
+  --muted: #5A4E78;
+  --line: #D9CEF0;
+  --primary: #D1185F;
+  --on-primary: #FFFFFF;
+  --primary-text: #D1185F;
+  --secondary: #2B3FF2;
+  --on-secondary: #FFFFFF;
+  --secondary-text: #2B3FF2;
+  --accent: #FFC53D;
+  --on-accent: #1A1033;
+  --surface: #FFFFFF;
+  --on-surface: #1A1033;
+  --muted-on-surface: #5A4E78;
+  --field: var(--secondary);
+  --on-field: var(--on-secondary);
+  --gradient: linear-gradient(135deg, var(--primary), var(--accent));
+  --hero-field: var(--gradient);
+
+  --font-display: "Bricolage Grotesque", "Trebuchet MS", sans-serif;
+  --font-body: "DM Sans", "Verdana", sans-serif;
+  --display-weight: 780;
+  --display-width: 100%;
+  --hero-size: clamp(3.25rem, 8.4vw, 8rem);
+  --radius: 24px;
+  --content: 1280px;
+  --section-space: clamp(72px, 10vw, 152px);
+}
+[data-theme="creative"] h2 { font-size: clamp(2.5rem, 7vw, 5.5rem); line-height: 0.95; letter-spacing: -0.035em; }
+[data-theme="creative"] .hero__name { line-height: 0.9; letter-spacing: -0.045em; }
+[data-theme="creative"] .hero__role { color: var(--secondary-text); }
+[data-theme="creative"][data-layout-hero="background"] .hero__role { color: var(--text); }
+[data-theme="creative"] .button, [data-theme="creative"] .chip { border-radius: 99px; }
+
+/* Header mengambang */
+[data-theme="creative"] .site-header { background: none; border: 0; padding: 12px var(--gutter) 0; }
+[data-theme="creative"] .site-header__bar { height: 60px; padding-inline: 24px 28px; border-radius: 30px; background: var(--surface); color: var(--on-surface); }
+[data-theme="creative"] .is-compact .site-header__bar { padding-right: 8px; }
+[data-theme="creative"] .is-compact .nav-toggle { border: 0; border-radius: 99px; background: var(--text); color: var(--bg); }
+[data-theme="creative"] .is-open { background: var(--bg); }
+
+/* Potret miring di depan lingkaran gradient */
+[data-theme="creative"] .hero__visual { padding: 24px 0 72px; }
+[data-theme="creative"] .hero__visual::before { content: ""; width: min(118%, 640px); aspect-ratio: 1; top: 0; left: 8%; border-radius: 50%; background: var(--gradient); }
+[data-theme="creative"] .hero .portrait { border-radius: 40px; transform: rotate(-4deg); }
+[data-theme="creative"][data-layout-hero="split"] .hero__visual { justify-content: center; align-items: center; }
+[data-theme="creative"][data-layout-hero="split"] .portrait { width: min(82%, 420px); }
+[data-theme="creative"][data-layout-hero="centered"] .hero__visual { padding: 32px 0 72px; }
+[data-theme="creative"][data-layout-hero="centered"] .hero__visual::before { width: 150%; left: -25%; top: 6%; }
+[data-theme="creative"][data-layout-hero="editorial"] .hero__name { --hero-size: clamp(3.5rem, 15vw, 13rem); }
+[data-theme="creative"][data-layout-hero="editorial"] .hero__visual::before { left: -24%; top: 10%; }
+
+/* Isi menjorok ke kanan, di bawah judul besar */
+[data-theme="creative"] .section { border-top: 0; }
+[data-theme="creative"] .section--projects:nth-of-type(even) { background: var(--surface); }
+[data-theme="creative"] .section--projects:nth-of-type(even) .project__media { background: var(--bg); }
+[data-theme="creative"] .tags li { border-radius: 99px; }
+@media (min-width: 960px) {
+  [data-theme="creative"] .wrap--split { display: block; }
+  [data-theme="creative"] .wrap--split .section__head { position: static; margin-bottom: clamp(32px, 5vw, 72px); }
+  [data-theme="creative"] .wrap--split .section__body { margin-left: 25%; }
+  [data-theme="creative"][data-layout-contact="centered"] .section--contact .section__body { margin-left: 0; }
+  [data-theme="creative"][data-layout-projects="grid-2"] .projects:not(:has(> :only-child)) { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  [data-theme="creative"][data-layout-projects="grid-2"] .project:nth-child(4n + 1),
+  [data-theme="creative"][data-layout-projects="grid-2"] .project:nth-child(4n) { grid-column: span 7; }
+  [data-theme="creative"][data-layout-projects="grid-2"] .project:nth-child(4n + 2),
+  [data-theme="creative"][data-layout-projects="grid-2"] .project:nth-child(4n + 3) { grid-column: span 5; }
+  [data-theme="creative"][data-layout-projects="grid-2"] .project:not(:only-child) .project__media { aspect-ratio: auto; height: 380px; }
+}
+@media (min-width: 1100px) {
+  [data-theme="creative"][data-layout-projects="grid-3"] .project:nth-child(3n + 2) { margin-top: 64px; }
+}
+
+/* Kartu layanan berganti warna; testimoni menjadi bidang kuning */
+[data-theme="creative"][data-layout-services="cards"] .service:nth-child(3n + 1) { background: var(--primary); color: var(--on-primary); }
+[data-theme="creative"][data-layout-services="cards"] .service:nth-child(3n + 2) { background: var(--accent); color: var(--on-accent); }
+[data-theme="creative"][data-layout-services="cards"] .service:nth-child(3n) { background: var(--secondary); color: var(--on-secondary); }
+[data-theme="creative"][data-layout-services="cards"] .service a { text-decoration-color: currentColor; }
+[data-theme="creative"][data-layout-services="cards"] .service :focus-visible { outline-color: currentColor; }
+[data-theme="creative"] .section--testimonials { background: var(--accent); color: var(--on-accent); }
+[data-theme="creative"] .section--testimonials .muted, [data-theme="creative"] .section--testimonials .section__intro { color: inherit; }
+[data-theme="creative"] .quote blockquote { font-size: clamp(1.5rem, 3.4vw, 2.5rem); font-weight: 650; line-height: 1.2; }
+[data-theme="creative"][data-layout-skills="tags"] .skills__group li { border: 0; border-radius: 99px; background: var(--surface); color: var(--on-surface); font-size: 1.25rem; }
+[data-theme="creative"] .level { height: 14px; }
+[data-theme="creative"] .level span { background: var(--gradient); }
+
+/* ================================================================
+   Tema C: Minimal Modern
+   Satu kolom baca yang lapang; warna hanya untuk tindakan dan tautan.
+   ================================================================ */
+[data-theme="minimal"] {
+  color-scheme: light;
+  --bg: #FFFFFF;
+  --text: #16191D;
+  --muted: #5B636E;
+  --line: #E3E6E9;
+  --primary: #0F6B5C;
+  --on-primary: #FFFFFF;
+  --primary-text: #0F6B5C;
+  --secondary: #3A4754;
+  --on-secondary: #FFFFFF;
+  --secondary-text: #3A4754;
+  --surface: #F5F6F7;
+  --on-surface: #16191D;
+  --muted-on-surface: #5B636E;
+  --field: var(--bg);
+  --on-field: var(--text);
+  --hero-field: var(--surface);
+
+  --font-display: "Instrument Sans", "Helvetica Neue", sans-serif;
+  --font-body: "Instrument Sans", "Helvetica Neue", sans-serif;
+  --display-weight: 560;
+  --display-width: 100%;
+  --hero-size: clamp(2.5rem, 5vw, 3.5rem);
+  --radius: 8px;
+  --content: 960px;
+  --section-space: clamp(56px, 8vw, 104px);
+}
+[data-theme="minimal"] h2 { color: var(--secondary-text); font-size: clamp(1.5rem, 2.6vw, 1.875rem); }
+[data-theme="minimal"] .hero__name { line-height: 1.08; }
+[data-theme="minimal"] .hero__role { margin-top: 12px; color: var(--secondary-text); font-weight: 450; }
+[data-theme="minimal"] a { text-decoration-thickness: 1px; }
+[data-theme="minimal"] .site-header { border-bottom-color: transparent; }
+[data-theme="minimal"] .is-compact.site-header.is-open { border-bottom-color: var(--line); }
+[data-theme="minimal"] .button--quiet { padding-inline: 8px; border-color: transparent; text-decoration: underline; }
+[data-theme="minimal"] .hero .portrait { border-radius: var(--radius); }
+[data-theme="minimal"] .section { border-top: 0; }
+[data-theme="minimal"] .wrap--split { display: block; }
+[data-theme="minimal"] .wrap--split .section__head { position: static; margin-bottom: clamp(24px, 3vw, 36px); }
+[data-theme="minimal"] .quote blockquote, [data-theme="minimal"] .about__lead { font-weight: 450; }
+[data-theme="minimal"] .contact__rows dd { font-weight: 500; }
+[data-theme="minimal"] .section + .footer { border-top: 1px solid var(--line); }
+[data-theme="minimal"][data-layout-hero="split"] .hero__visual { padding-bottom: 40px; }
+[data-theme="minimal"][data-layout-hero="split"] .portrait { width: min(60vw, 280px); }
+[data-theme="minimal"][data-layout-hero="centered"] .hero__visual { order: -1; padding-top: 64px; }
+[data-theme="minimal"][data-layout-hero="centered"] .portrait { width: 160px; }
+[data-theme="minimal"][data-layout-hero="centered"] .hero__text { padding-top: 32px; }
+[data-theme="minimal"][data-layout-hero="editorial"] .hero__name { --hero-size: clamp(3rem, 10vw, 7rem); }
+@media (min-width: 960px) {
+  [data-theme="minimal"][data-layout-hero="split"] .hero { grid-template-columns: minmax(0, 1fr) 280px; min-height: 0; }
+  [data-theme="minimal"][data-layout-hero="split"] .hero__text { --name-space: 62cqw; }
+  [data-theme="minimal"][data-layout-hero="split"] .hero__visual { align-items: center; padding-bottom: 0; }
+}
