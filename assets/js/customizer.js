@@ -99,6 +99,12 @@
     $('preview-problem').hidden = true;
     schedulePreview(current && current.target);
   });
+  /* Preview bisa sudah selesai dimuat sebelum skrip ini berjalan dan sinyal siapnya terlewat, jadi Customizer menyapanya. */
+  function greetPreview() {
+    if (!previewReady && frame.contentWindow) frame.contentWindow.postMessage({ type: 'upb-preview-hello' }, location.protocol === 'file:' ? '*' : location.origin);
+  }
+  frame.addEventListener('load', greetPreview);
+  greetPreview();
   setTimeout(function () { if (!previewReady) $('preview-problem').hidden = false; }, 8000);
 
   /* Website digambar pada lebar perangkat asli, lalu diperkecil agar muat. */

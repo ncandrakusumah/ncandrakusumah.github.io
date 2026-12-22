@@ -172,7 +172,10 @@
     window.addEventListener('message', function (event) {
       const trusted = event.source === window.parent && (event.origin === location.origin || location.protocol === 'file:');
       const data = event.data;
-      if (!trusted || !data || data.type !== 'upb-preview') return;
+      if (!trusted || !data) return;
+      // Customizer bisa siap belakangan (misalnya bila halaman ini dimuat dari cache), jadi ia menyapa lebih dulu.
+      if (data.type === 'upb-preview-hello') { window.parent.postMessage({ type: 'upb-preview-ready' }, '*'); return; }
+      if (data.type !== 'upb-preview') return;
       UPB.media.setLocal(data.blobs);
       render(data.config, {
         preview: true, detail: data.detail,
