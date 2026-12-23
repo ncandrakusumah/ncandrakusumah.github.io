@@ -22,18 +22,21 @@
 
   function phoneHref(phone) { return 'tel:' + phone.replace(/[^\d+]/g, ''); }
 
-  function socialLinks(ctx) {
+  /* icons = true: hanya logo (Hero). Selain itu logo dan nama. */
+  function socialLinks(ctx, icons) {
     const visible = ctx.config.social.filter(function (item) { return item.visible; });
     if (!visible.length) return null;
-    return el('ul', { class: 'links', 'aria-label': ctx.t.social }, visible.map(function (item) {
+    return el('ul', { class: icons ? 'socials' : 'links', 'aria-label': ctx.t.social }, visible.map(function (item) {
       const name = item.label || item.platform || new URL(item.url).hostname;
-      return el('li', {}, link(item.url, name, ctx.t));
+      const logo = UPB.icons.get(item.platform);
+      return el('li', {}, icons ? link(item.url, logo, ctx.t, { label: name }) : link(item.url, [logo, name], ctx.t));
     }));
   }
 
   function portrait(ctx, eager) {
     const identity = ctx.config.identity;
-    const frame = el('div', { class: 'portrait' }, UPB.media.applyCrop(
+    const cutout = identity.photo.cutout && UPB.media.resolve(ctx.config, identity.photo);
+    const frame = el('div', { class: cutout ? 'portrait portrait--cutout' : 'portrait' }, UPB.media.applyCrop(
       UPB.media.image(ctx.config, identity.photo, {
         alt: ctx.t.photoOf + ' ' + identity.fullName,
         eager: eager,
@@ -58,33 +61,77 @@
     return node;
   }
 
+  /* Judul besar Hero: headline per baris, atau nama lengkap bila headline kosong. */
+  function heroTitle(identity) {
+    const lines = identity.headline.split('\n').map(function (line) { return line.trim(); }).filter(Boolean);
+    const node = lines.length
+      ? el('h1', { class: 'hero__name hero__name--headline' }, lines.map(function (line, index) {
+        return el('span', { class: lines.length > 1 && index === lines.length - 1 ? 'accent' : null }, line + (index < lines.length - 1 ? ' ' : ''));
+      }))
+      : el('h1', { class: 'hero__name' }, identity.fullName);
+    const text = lines.length ? lines : [identity.fullName];
+    const longest = function (parts) { return Math.max.apply(null, parts.map(function (part) { return part.length || 1; })); };
+    node.style.setProperty('--longest', longest(text.join(' ').split(/\s+/)));
+    node.style.setProperty('--line-length', longest(text));
+    return node;
+  }
+
+  function stats(section, ctx) {
+    return section.items.length > 0 && el('ul', { class: 'stats', 'aria-label': ctx.t.stats }, section.items.map(function (item) {
+      return el('li', { class: 'stat' }, UPB.icons.get(item.icon),
+        el('p', {}, el('strong', {}, item.value), el('span', {}, item.label)));
+    }));
+  }
+
   function hero(section, ctx) {
     const identity = ctx.config.identity;
+    const layout = ctx.config.layout;
     const actions = [];
     // Tombol hanya dibuat bila tujuannya benar-benar ada di halaman.
-    const work = ['portfolio', 'featured'].find(ctx.isShown);
-    if (work) actions.push(el('a', { class: 'button', href: '#' + work }, ctx.t.viewWork));
-    if (ctx.isShown('contact')) {
-      actions.push(el('a', { class: work ? 'button button--quiet' : 'button', href: '#contact' }, ctx.t.contactMe));
+    const work = ['featured', 'portfolio'].find(ctx.isShown);
+    const second = ['about', 'contact'].find(ctx.isShown);
+    if (work) actions.push(el('a', { class: 'button', href: '#' + work }, UPB.icons.get('play'), ctx.t.viewWork));
+    if (second) {
+      actions.push(el('a', { class: work ? 'button button--quiet' : 'button', href: '#' + second }, second === 'about' ? ctx.t.aboutMe : ctx.t.contactMe));
     }
-    const background = ctx.config.layout.hero === 'background';
-    const name = el('h1', { class: 'hero__name' }, identity.fullName);
-    name.style.setProperty('--longest', Math.max.apply(null, identity.fullName.split(/\s+/).map(function (word) { return word.length || 1; })));
+    const full = layout.hero === 'background';
+    // Pada layout Split, gambar latar bersifat opsional.
+    const backdrop = full || (layout.hero === 'split' && UPB.media.resolve(ctx.config, layout.heroBackground));
+    const badge = identity.profession || (identity.headline && identity.jobTitle);
     return [
-      background && heroBackground(ctx),
+      backdrop && heroBackground(ctx),
       el('div', { class: 'hero__text' },
-        name,
-        identity.jobTitle && el('p', { class: 'hero__role' }, identity.jobTitle),
+        badge && el('p', { class: 'hero__badge' }, badge),
+        heroTitle(identity),
+        !identity.headline && identity.jobTitle && el('p', { class: 'hero__role' }, identity.jobTitle),
         identity.tagline && el('p', { class: 'hero__tagline' }, identity.tagline),
-        actions.length > 0 && el('p', { class: 'hero__actions' }, actions)),
-      !background && el('div', { class: 'hero__visual' }, portrait(ctx, true))
+        actions.length > 0 && el('p', { class: 'hero__actions' }, actions),
+        socialLinks(ctx, true)),
+      !full && el('div', { class: 'hero__visual' }, portrait(ctx, true)),
+      stats(section, ctx)
     ];
   }
 
   function projects(section, ctx) {
     const items = UPB.portfolio.select(ctx.config, section);
     if (!items.length) return null;
-    return section.id === 'portfolio' ? UPB.portfolio.browser(ctx.config, items) : UPB.portfolio.grid(ctx.config, items);
+    return section.id === 'portfolio' ? UPB.portfolio.browser(ctx.config, items) : UPB.portfolio.grid(ctx.config, items, section.id === 'featured');
+  }
+
+  /* Gambar, judul, dan daftar unggulan bersebelahan. Dipakai bagian Education. */
+  function spotlight(section, ctx, head) {
+    const picture = UPB.media.image(ctx.config, section.image, { alt: section.title });
+    return el('div', { class: picture ? 'spotlight' : 'spotlight spotlight--text' },
+      picture && el('div', { class: 'spotlight__media' }, picture,
+        section.videoUrl && link(section.videoUrl, UPB.icons.get('play'), ctx.t, { label: ctx.t.playVideo + ': ' + section.title, class: 'spotlight__play' })),
+      el('div', {}, head,
+        section.items.length > 0 && el('ul', { class: 'checks' }, section.items.map(function (item) {
+          return el('li', {}, UPB.icons.get('check'), item.text);
+        })),
+        !picture && section.videoUrl && el('p', {}, link(section.videoUrl, ctx.t.playVideo, ctx.t, { class: 'button' }))));
+  }
+  function hasSpotlight(section, config) {
+    return section.id === 'education' && Boolean(section.items.length || section.videoUrl || UPB.media.resolve(config, section.image));
   }
 
   function about(section, ctx) {
@@ -233,6 +280,7 @@
   /* Menentukan apakah bagian punya isi, tanpa perlu tahu cara menggambarnya. */
   function hasContent(section, config) {
     if (section.id === 'hero' || section.id === 'footer') return true;
+    if (hasSpotlight(section, config)) return true;
     if (RENDERERS[section.id] === projects) return UPB.portfolio.select(config, section).length > 0;
     if (section.id === 'about') return Boolean(config.identity.shortBio || config.identity.fullBio);
     if (section.id === 'contact') {
@@ -259,12 +307,19 @@
 
     const wide = RENDERERS[section.id] === projects;
     const heading = 'heading-' + section.id;
+    // Kata pertama judul memakai warna aksen bila judulnya lebih dari satu kata.
+    const words = /^(\S+)(\s[\s\S]+)$/.exec(section.title);
+    const seeAll = section.id === 'featured' && content && ctx.isShown('portfolio');
+    const head = el('header', { class: 'section__head' },
+      el('div', {},
+        el('h2', { id: heading }, words ? [el('span', { class: 'accent' }, words[1]), words[2]] : section.title),
+        section.description && el('p', { class: 'section__intro' }, section.description)),
+      seeAll && el('a', { class: 'section__more', href: '#portfolio' }, ctx.t.viewAll, UPB.icons.get('arrow')));
+    const body = hasSpotlight(section, ctx.config)
+      ? el('div', { class: 'section__body' }, spotlight(section, ctx, head), content)
+      : [head, el('div', { class: 'section__body' }, content || emptyState(section, ctx))];
     return el('section', { id: section.id, class: 'section section--' + (wide ? 'projects' : section.id), 'aria-labelledby': heading },
-      el('div', { class: wide ? 'wrap' : 'wrap wrap--split' },
-        el('header', { class: 'section__head' },
-          el('h2', { id: heading }, section.title),
-          section.description && el('p', { class: 'section__intro' }, section.description)),
-        el('div', { class: 'section__body' }, content || emptyState(section, ctx))));
+      el('div', { class: wide ? 'wrap' : 'wrap wrap--split' }, body));
   }
 
   UPB.sections = { render: render, hasContent: hasContent, link: link };

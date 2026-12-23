@@ -5,15 +5,18 @@
 html { scroll-behavior: smooth; scroll-padding-top: var(--header-height); -webkit-text-size-adjust: 100%; }
 body {
   margin: 0; background: var(--bg); color: var(--text);
-  font: 400 1.125rem/1.6 var(--font-body); overflow-wrap: break-word;
+  font: 400 1.0625rem/1.65 var(--font-body); overflow-wrap: break-word;
 }
 h1, h2, h3, p, ul, ol, dl, dd, figure, blockquote { margin: 0; }
 ul, ol { padding: 0; list-style: none; }
 h1, h2, h3 {
   font-family: var(--font-display); font-weight: var(--display-weight); line-height: 1.15; text-wrap: balance;
 }
-h2 { font-size: clamp(1.75rem, 3.4vw, 2.5rem); font-stretch: var(--display-width); letter-spacing: -0.015em; }
-h3 { font-size: 1.25rem; }
+h2 { font-size: clamp(1.625rem, 2.8vw, 2.25rem); font-stretch: var(--display-width); letter-spacing: -0.015em; }
+h3 { font-size: 1.1875rem; }
+.icon { flex: none; width: 1.375em; height: 1.375em; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.icon--solid { fill: currentColor; stroke: none; }
+.accent { color: var(--highlight); }
 img { display: block; max-width: 100%; height: auto; }
 a { color: inherit; text-decoration-color: var(--primary); text-decoration-thickness: 2px; text-underline-offset: 0.25em; transition: color var(--ease); }
 a:hover { color: var(--primary-text); }
@@ -30,13 +33,15 @@ main:focus { outline: none; }
 .skip-link:focus { transform: none; color: var(--on-primary); }
 
 .button {
-  display: inline-flex; align-items: center; min-height: 48px; padding: 10px 24px;
-  border: 2px solid var(--primary); border-radius: var(--radius);
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 50px; padding: 10px 26px;
+  border: 1.5px solid var(--primary); border-radius: var(--radius-control);
   background: var(--primary); color: var(--on-primary);
   font-weight: 600; line-height: 1.3; text-decoration: none; transition: background var(--ease), color var(--ease), border-color var(--ease);
 }
 .button:hover { background: var(--text); border-color: var(--text); color: var(--bg); }
+.button .icon { width: 1.1em; height: 1.1em; }
 .button--quiet { background: transparent; border-color: var(--muted); color: var(--text); }
+.button--small { min-height: 44px; padding: 8px 18px; font-size: 0.9375rem; }
 
 /* ---------- Header ---------- */
 .site-header { position: sticky; top: 0; z-index: 20; background: var(--bg); border-bottom: 1px solid var(--line); }
@@ -46,16 +51,17 @@ main:focus { outline: none; }
 }
 .brand {
   display: flex; align-items: center; min-height: 44px; overflow: hidden;
-  font-family: var(--font-display); font-weight: var(--display-weight); text-decoration: none;
+  gap: 12px; font-family: var(--font-display); font-weight: var(--display-weight); text-decoration: none;
 }
+.brand__mark { flex: none; color: var(--highlight); font-size: 1.875rem; font-weight: 800; line-height: 1; letter-spacing: -0.06em; }
 .brand span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .brand__logo { width: auto; max-width: 180px; max-height: 40px; object-fit: contain; }
 .nav { flex: none; }
-.nav ul { display: flex; gap: 28px; }
-.nav a { display: flex; align-items: center; min-height: 44px; border-block: 2px solid transparent; font-size: 1rem; text-decoration: none; white-space: nowrap; }
+.nav ul { display: flex; align-items: center; gap: 28px; }
+.nav a:not(.button) { display: flex; align-items: center; min-height: 44px; border-block: 2px solid transparent; font-size: 0.9375rem; font-weight: 550; text-decoration: none; white-space: nowrap; }
 .nav a[aria-current] { border-bottom-color: var(--primary); }
 .nav-toggle {
-  display: none; flex: none; min-width: 80px; min-height: 44px; padding: 8px 16px; border: 1px solid var(--muted); border-radius: var(--radius);
+  display: none; flex: none; min-width: 80px; min-height: 44px; padding: 8px 16px; border: 1px solid var(--muted); border-radius: var(--radius-control);
   background: none; color: inherit; font: 600 1rem/1.2 var(--font-body); cursor: pointer;
 }
 /* Selama belum ringkas, nama tidak boleh menyusut: itulah tanda bahwa menu tidak muat. */
@@ -68,64 +74,102 @@ main:focus { outline: none; }
   padding: 16px var(--gutter) 40px; overflow-y: auto; background: var(--bg);
 }
 .is-compact .nav ul { display: block; }
+/* Tombol Customize tidak ikut aturan tautan menu di layar kecil. */
 .is-compact .nav li { border-bottom: 1px solid var(--line); }
-.is-compact .nav a { min-height: 60px; font: var(--display-weight) 1.5rem/1.2 var(--font-display); white-space: normal; }
-.is-compact .nav a[aria-current] { border-color: transparent; color: var(--primary-text); }
+.is-compact .nav li:has(.button) { padding-top: 20px; border: 0; }
+.is-compact .nav a:not(.button) { min-height: 60px; font: var(--display-weight) 1.5rem/1.2 var(--font-display); white-space: normal; }
+.is-compact .nav a:not(.button)[aria-current] { border-color: transparent; color: var(--primary-text); }
 .nav-open { overflow: hidden; }
 
 /* ---------- Hero ---------- */
 /* Susunan Hero per pilihan layout ada di layouts.css. */
-.hero { --edge: max(var(--gutter), calc((100% - var(--content)) / 2)); --name-space: 100cqw; position: relative; overflow: clip; padding-inline: var(--edge); container-type: inline-size; }
-.hero__text { padding-block: clamp(48px, 9vw, 112px); }
-/* --longest = jumlah huruf kata terpanjang (dari sections.js): ukuran mengecil sebelum nama terpotong. */
+.hero { --edge: max(var(--gutter), calc((100% - var(--content)) / 2)); --name-space: 100cqw; position: relative; isolation: isolate; overflow: clip; padding-inline: var(--edge); container-type: inline-size; }
+.hero__text { padding-block: clamp(36px, 5vw, 64px); }
+.hero__badge { width: fit-content; margin-bottom: 22px; padding: 7px 18px; border: 1px solid var(--badge-line); border-radius: 99px; background: var(--badge-bg); font-size: clamp(0.75rem, 3.3vw, 0.875rem); font-weight: 600; line-height: 1.4; }
+.hero .hero__name--headline { --hero-size: var(--headline-size); font-size: max(1.4rem, min(var(--hero-size), var(--name-space) / var(--line-length) / var(--glyph, 0.535))); line-height: 1.16; letter-spacing: -0.025em; }
+.hero__name--headline > span { display: block; }
+/* --line-length = jumlah huruf baris terpanjang; --longest = jumlah huruf kata terpanjang (dari sections.js): ukuran mengecil sebelum nama terpotong. */
 .hero__name { font-size: max(1.5rem, min(var(--hero-size), var(--name-space) / var(--longest) / 0.64)); font-stretch: var(--display-width); line-height: 1; letter-spacing: -0.03em; }
 .hero__role { margin-top: 20px; color: var(--primary-text); font: 560 clamp(1.25rem, 2.2vw, 1.625rem)/1.3 var(--font-display); }
-.hero__tagline { max-width: 44ch; margin-top: 20px; font-size: clamp(1.125rem, 1.6vw, 1.3125rem); }
-.hero__actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 36px; }
+.hero__tagline { max-width: 54ch; margin-top: 18px; font-size: clamp(1rem, 1.25vw, 1.125rem); }
+.hero__actions { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 28px; }
+.socials { display: flex; flex-wrap: wrap; gap: 4px; margin: 20px 0 0 -11px; }
+.socials a { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; transition: color var(--ease), background var(--ease); }
+.socials a:hover { background: var(--surface); }
+.stats { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 130px), 1fr)); gap: 20px 24px; margin-bottom: 28px; padding: 22px clamp(20px, 4vw, 56px); border: 1px solid var(--card-line); border-radius: calc(var(--radius) + 6px); background: var(--stats-bg); color: var(--on-surface); }
+.stat { display: flex; align-items: center; gap: clamp(10px, 1.4vw, 16px); }
+.stat .icon { width: clamp(30px, 3vw, 42px); height: clamp(30px, 3vw, 42px); color: var(--highlight); stroke-width: 1.4; }
+.stat strong, .stat p > span { display: block; }
+.stat strong { font: 750 1.5rem/1.2 var(--font-display); }
+.stat p > span { font-size: 0.875rem; line-height: 1.4; }
 .hero__visual { position: relative; }
 .hero__visual::before { position: absolute; }
 .portrait { position: relative; display: grid; place-items: center; width: min(100%, 460px); overflow: hidden; background: var(--surface); color: var(--on-surface); container-type: inline-size; }
 .portrait img { width: 100%; height: 100%; object-fit: cover; }
+.portrait--cutout { place-items: end center; background: none; overflow: visible; }
+.portrait--cutout img { object-fit: contain; object-position: 50% 100% !important; }
+.about .portrait--cutout { overflow: hidden; background: var(--card); border: 1px solid var(--card-line); padding: 16px 12px 0; }
 .portrait__initials { font: var(--display-weight) 38cqw/1 var(--font-display); font-stretch: var(--display-width); letter-spacing: -0.04em; }
 
 /* ---------- Kerangka bagian ---------- */
 .section { padding-block: var(--section-space); border-top: 1px solid var(--line); }
 .hero + .section { border-top: 0; }
-.section__head { margin-bottom: clamp(28px, 4vw, 48px); }
-.section__intro { max-width: 60ch; margin-top: 14px; color: var(--muted); }
-.empty { padding: clamp(32px, 6vw, 64px) 24px; border: 1px dashed var(--muted); border-radius: var(--radius); text-align: center; }
+.section__head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 8px 24px; margin-bottom: clamp(20px, 2.6vw, 32px); }
+.section__more { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 600; text-decoration: none; }
+.section__more .icon { transition: transform var(--ease); }
+.section__more:hover .icon { transform: translateX(4px); }
+.section__intro { max-width: 60ch; margin-top: 8px; color: var(--muted); }
+.empty { padding: clamp(32px, 6vw, 64px) 24px; border: 1px dashed var(--muted); border-radius: var(--radius-control); text-align: center; }
 .empty__title { font: 600 1.25rem/1.3 var(--font-display); margin-bottom: 6px; }
 
 /* ---------- Proyek ---------- */
-.projects { display: grid; gap: clamp(32px, 4vw, 48px) 28px; }
-.project { position: relative; }
+.projects { display: grid; gap: 24px; }
+.project { position: relative; display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--card-line); border-radius: var(--radius); background: var(--card); color: var(--on-surface); transition: border-color var(--ease), transform var(--ease); }
+.project:hover { border-color: var(--primary); transform: translateY(-4px); }
 .project__title a { text-decoration: none; }
+.project__title a:hover { color: inherit; }
 .project__title a::after { content: ""; position: absolute; inset: 0; } /* seluruh kartu bisa diklik */
 .project__title a:focus-visible { outline: none; }
-.project:has(.project__title a:focus-visible) { outline: 3px solid var(--primary-text); outline-offset: 6px; }
-.project:hover .project__title a { text-decoration: underline; text-decoration-color: var(--primary); text-decoration-thickness: 2px; }
-.project__links { position: relative; z-index: 1; width: fit-content; }
-.project__media { display: grid; place-items: center; aspect-ratio: 4 / 3; overflow: hidden; border-radius: var(--radius); background: var(--surface); }
-.project__media img { width: 100%; height: 100%; object-fit: cover; }
-.project__placeholder { color: var(--muted-on-surface); font: var(--display-weight) 4rem/1 var(--font-display); font-stretch: var(--display-width); }
-.project__body { padding-top: 18px; }
-.project__meta { display: flex; justify-content: space-between; gap: 16px; color: var(--muted); font-size: 1rem; }
+.project:has(.project__title a:focus-visible) { outline: 3px solid var(--primary-text); outline-offset: 4px; }
+.project__media { display: grid; place-items: center; aspect-ratio: 5 / 3; overflow: hidden; background: var(--bg); }
+.project__media img { width: 100%; height: 100%; object-fit: cover; transition: transform 400ms ease; }
+.project:hover .project__media img { transform: scale(1.04); }
+.project__placeholder { color: var(--muted); font: var(--display-weight) 4rem/1 var(--font-display); }
+.project__body { position: relative; flex: 1; padding: 16px 64px 20px 18px; }
+.project__arrow { position: absolute; right: 16px; bottom: 18px; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--primary); color: var(--on-primary); transition: transform var(--ease); }
+.project__arrow .icon { width: 18px; height: 18px; stroke-width: 2.4; }
+.project:hover .project__arrow { transform: rotate(45deg); }
+.project__meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 16px; margin: 0 -46px 4px 0; color: var(--muted-on-surface); font-size: 0.875rem; }
 .project__meta time { flex: none; }
-.project__title { margin-top: 6px; font-size: 1.375rem; }
-.project__summary { margin-top: 8px; }
-.project__status { margin-top: 10px; color: var(--primary-text); font-size: 1rem; }
-.project__links { display: flex; flex-wrap: wrap; gap: 0 24px; margin-top: 10px; font-weight: 600; }
+.project__title { font-size: 1.125rem; }
+.project__summary { margin-top: 6px; font-size: 0.9375rem; line-height: 1.45; }
+.project__status { margin-top: 10px; color: var(--primary-text); font-size: 0.9375rem; }
+.project__links { position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: 0 20px; width: fit-content; margin-top: 8px; font-size: 0.9375rem; font-weight: 600; }
 .project__links a { display: inline-flex; align-items: center; min-height: 44px; }
 .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
-.tags li { padding: 2px 10px; border: 1px solid var(--line); border-radius: var(--radius); color: var(--muted); font-size: 0.9375rem; }
+.tags li { padding: 2px 10px; border: 1px solid var(--line); border-radius: 99px; color: var(--muted-on-surface); font-size: 0.875rem; }
+.detail .tags li { color: var(--muted); }
+
+/* ---------- Gambar dan daftar unggulan (Education) ---------- */
+.spotlight { display: grid; gap: 28px clamp(28px, 4vw, 56px); align-items: center; }
+.spotlight + .projects { margin-top: 40px; }
+.spotlight .section__head { margin-bottom: 18px; }
+.spotlight__media { position: relative; overflow: hidden; border: 1px solid var(--card-line); border-radius: calc(var(--radius) + 4px); aspect-ratio: 1140 / 540; container-type: inline-size; }
+.spotlight__media img { width: 100%; height: 100%; object-fit: cover; }
+.spotlight__play { position: absolute; top: 50%; left: 50.5%; display: grid; place-items: center; width: max(56px, 19cqw); aspect-ratio: 1; border: 2px solid #fff; border-radius: 50%; background: #0B1424; color: #fff; transform: translate(-50%, -50%); transition: background var(--ease), color var(--ease); }
+.spotlight__play:hover { background: var(--primary); color: var(--on-primary); }
+.spotlight__play .icon { width: 42%; height: 42%; }
+.checks { display: grid; gap: 12px; }
+.checks li { display: flex; align-items: center; gap: 14px; }
+.checks .icon { width: 26px; height: 26px; padding: 5px; border-radius: 50%; background: var(--primary); color: var(--on-primary); stroke-width: 3.4; }
 
 /* ---------- Filter dan pencarian proyek ---------- */
 .browser { display: grid; gap: 16px; margin-bottom: 36px; }
 .browser__field { display: grid; gap: 6px; max-width: 420px; }
 .browser__field label { font-weight: 600; }
-.browser__search { width: 100%; min-height: 48px; padding: 10px 14px; border: 1px solid var(--muted); border-radius: var(--radius); background: var(--bg); color: var(--text); font: inherit; }
+.browser__search { width: 100%; min-height: 48px; padding: 10px 14px; border: 1px solid var(--muted); border-radius: var(--radius-control); background: var(--bg); color: var(--text); font: inherit; }
 .browser__chips { display: flex; flex-wrap: wrap; gap: 8px; }
-.chip { min-height: 44px; padding: 8px 16px; border: 1px solid var(--muted); border-radius: var(--radius); background: none; color: var(--text); font: inherit; font-size: 1rem; cursor: pointer; }
+.chip { min-height: 44px; padding: 8px 16px; border: 1px solid var(--muted); border-radius: var(--radius-control); background: none; color: var(--text); font: inherit; font-size: 1rem; cursor: pointer; }
 .chip:hover { border-color: var(--text); }
 .chip[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
 .browser__count { color: var(--muted); font-size: 1rem; }
@@ -165,6 +209,7 @@ main:focus { outline: none; }
 .timeline__item::before { content: ""; position: absolute; top: 9px; left: -7px; width: 12px; height: 12px; border-radius: 50%; background: var(--muted); }
 .timeline__item.is-current::before { background: var(--primary); box-shadow: 0 0 0 5px var(--bg); }
 .timeline__period { color: var(--muted); }
+.timeline h3 { text-wrap: pretty; }
 .timeline .prose { margin-top: 10px; }
 
 /* ---------- Keahlian, layanan, testimoni, artikel ---------- */
@@ -172,7 +217,7 @@ main:focus { outline: none; }
 .skills__group ul { margin-top: 12px; }
 
 .services { display: grid; gap: 20px; }
-.service { padding: 28px; border-radius: var(--radius); background: var(--surface); color: var(--on-surface); }
+.service { padding: 26px; border: 1px solid var(--card-line); border-radius: var(--radius); background: var(--card); color: var(--on-surface); }
 .service a:hover { color: inherit; }
 .service > * + * { margin-top: 12px; }
 .service__note { font-weight: 600; }
@@ -192,7 +237,7 @@ main:focus { outline: none; }
 
 /* ---------- Kontak dan footer ---------- */
 .links { display: flex; flex-wrap: wrap; gap: 0 24px; }
-.links a { display: inline-flex; align-items: center; min-height: 44px; }
+.links a { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; }
 
 /* Warna bidang penutup ditentukan tema lewat --field. */
 .section--contact { background: var(--field); color: var(--on-field); border-top: 0; }
@@ -201,6 +246,7 @@ main:focus { outline: none; }
 .section--contact :focus-visible { outline-color: var(--on-field); }
 .section--contact .section__intro, .section--contact .muted { color: inherit; }
 .section--contact .section__body > * + * { margin-top: 28px; }
+.section--contact .accent { color: inherit; }
 .section--contact .button, .section--contact .button:hover { background: var(--on-field); border-color: var(--on-field); color: var(--field); }
 .contact__rows { display: grid; gap: 20px; }
 .contact__rows dd { font: 600 clamp(1.25rem, 3vw, 2rem)/1.3 var(--font-display); overflow-wrap: anywhere; }

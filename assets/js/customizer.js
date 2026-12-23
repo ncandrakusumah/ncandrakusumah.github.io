@@ -1,8 +1,8 @@
 /*
- * Kerangka Customizer: status data, navigasi, Preview, Save, Cancel, dan Reset.
+ * Kerangka Customizer: status data, navigasi, Preview, Simpan, Batal, dan Reset.
  *
  * working : yang sedang diedit (memori)      -> tampil di Preview
- * saved   : Draft terakhir di browser ini    -> tujuan Save, asal Cancel
+ * saved   : Draft terakhir di browser ini    -> tujuan Simpan, asal Batal
  * published: isi data/site-data.js           -> yang dilihat pengunjung
  */
 (function (UPB) {
@@ -22,7 +22,7 @@
   let stored = new Set();         // ID gambar yang sudah ada di IndexedDB
   let current = null;
   let saving = false;
-  let keepAlert = false;          // pesan Save tetap tampil saat pengguna diarahkan ke kolom yang salah
+  let keepAlert = false;          // pesan Simpan tetap tampil saat pengguna diarahkan ke kolom yang salah
   const openItems = new Set();
 
   /* ---------- Bantuan data ---------- */
@@ -57,7 +57,7 @@
         : ['draft', 'Draft tersimpan, belum dipublikasikan'];
     $('status').dataset.state = state[0];
     $('status').textContent = state[1];
-    $('save').disabled = !dirty || saving;
+    $('save').disabled = saving;
     $('cancel').disabled = !dirty || saving;
   }
 
@@ -154,6 +154,7 @@
     changed: function (scrollTo) { updateStatus(); schedulePreview(typeof scrollTo === 'string' ? scrollTo : ''); },
     refresh: function (focusSelector) { renderPanel(focusSelector); },
     go: function (route) { location.hash = route; },
+    openPreview: function () { showPreview(true); $('preview-toggle').focus(); },
     announce: function (message) { $('live').textContent = ''; setTimeout(function () { $('live').textContent = message; }, 60); },
     isOpen: function (id) { return openItems.has(id); },
     setOpen: function (id, open) { if (open) openItems.add(id); else openItems.delete(id); },
@@ -170,10 +171,27 @@
     }
   };
 
+  /* ---------- Mode gelap dan terang dashboard ---------- */
+  function showMode() {
+    const light = document.documentElement.dataset.mode === 'light';
+    $('mode-toggle').setAttribute('aria-checked', String(!light));
+    $('mode-knob').replaceChildren(F.icon(light ? 'sun' : 'moon'));
+  }
+  $('mode-toggle').addEventListener('click', function () {
+    const mode = document.documentElement.dataset.mode === 'light' ? 'dark' : 'light';
+    document.documentElement.dataset.mode = mode;
+    try { localStorage.setItem('upb:dashboard-mode', mode); } catch (error) { /* pilihan hanya berlaku sampai halaman ditutup */ }
+    showMode();
+  });
+  showMode();
+  $('brand').prepend(UPB.icons.get('gear'));
+  $('public-link').append(F.icon('external'));
+  $('save').prepend(F.icon('save'));
+
   /* ---------- Navigasi ---------- */
   function renderMenu() {
     $('menu').replaceChildren.apply($('menu'), UPB.panels.list.map(function (panel) {
-      return el('li', {}, el('a', { href: '#' + panel.id }, F.icon(panel.id), panel.title));
+      return el('li', {}, el('a', { href: '#' + panel.id }, F.icon(panel.id), panel.menu || panel.title));
     }));
   }
 
@@ -198,7 +216,7 @@
     }
   }
 
-  /* Setelah Save, kolom diikat ke data baru tanpa memindahkan kursor pengguna. */
+  /* Setelah Simpan, kolom diikat ke data baru tanpa memindahkan kursor pengguna. */
   function rebuildKeepingFocus() {
     const query = 'input, textarea, select, button, a, summary';
     const active = document.activeElement;
@@ -220,6 +238,7 @@
       if (link.hash === '#' + (current.parent || current.id)) link.setAttribute('aria-current', 'page');
       else link.removeAttribute('aria-current');
     });
+    document.body.classList.toggle('is-overview', current.id === 'overview');
     document.title = current.title + ' – Customizer';
     renderPanel();
     if (!keepAlert) $('alerts').replaceChildren();
@@ -249,7 +268,7 @@
   });
   matchMedia('(min-width: 900px)').addEventListener('change', function () { setDrawer(false); });
 
-  /* ---------- Save, Cancel, Reset ---------- */
+  /* ---------- Simpan, Batal, Reset ---------- */
   /* Mengembalikan true bila benar-benar tersimpan. */
   async function save() {
     if (saving || !isDirty() || document.querySelector('dialog[open]')) return false;
@@ -299,21 +318,24 @@
       updateStatus();
     }
   }
-  $('save').addEventListener('click', save);
+  $('save').addEventListener('click', function () {
+    if (isDirty()) save();
+    else F.toast('Tidak ada perubahan baru. Semuanya sudah tersimpan.');
+  });
 
   /* Backup dan Export selalu memakai Draft yang tersimpan, supaya isinya jelas. */
   async function ensureSaved() {
     if (!isDirty()) return true;
-    const yes = await F.dialog({ title: 'Simpan perubahan dulu?', body: 'Ada perubahan yang belum disimpan. File yang dibuat selalu berisi data yang sudah tersimpan.', confirm: 'Save dan lanjutkan' });
+    const yes = await F.dialog({ title: 'Simpan perubahan dulu?', body: 'Ada perubahan yang belum disimpan. File yang dibuat selalu berisi data yang sudah tersimpan.', confirm: 'Simpan dan lanjutkan' });
     return yes && await save();
   }
 
-  /* Mengganti seluruh isi yang sedang diedit. Draft tersimpan tidak disentuh sampai Save. */
+  /* Mengganti seluruh isi yang sedang diedit. Draft tersimpan tidak disentuh sampai Simpan. */
   function replaceAll(config, images) {
     working = finalize(config);
     baseline = U.clone(working); // tanggal di dalam backup dipertahankan
     blobs = new Map([...localBlobs(saved), ...images]);
-    images.forEach(function (blob, id) { stored.delete(id); }); // ditulis ulang saat Save
+    images.forEach(function (blob, id) { stored.delete(id); }); // ditulis ulang saat Simpan
     UPB.media.setLocal(blobs);
     openItems.clear();
     renderPanel();
@@ -354,7 +376,7 @@
     const panel = current;
     const yes = await F.dialog({
       title: (panel.resetLabel || 'Reset ' + panel.title) + '?',
-      body: (panel.resetText || 'Isi panel ini kembali ke pengaturan awal.') + ' Panel lain tidak berubah, dan Cancel masih bisa membatalkannya sebelum Anda menekan Save.',
+      body: (panel.resetText || 'Isi panel ini kembali ke pengaturan awal.') + ' Panel lain tidak berubah, dan tombol Batal masih bisa membatalkannya sebelum Anda menekan Simpan Perubahan.',
       confirm: panel.resetLabel || 'Reset', danger: true
     });
     if (!yes) return;
@@ -362,7 +384,7 @@
     renderPanel();
     updateStatus();
     schedulePreview(panel.target);
-    F.toast('Panel dikembalikan ke pengaturan awal. Tekan Save untuk menyimpannya.');
+    F.toast('Panel dikembalikan ke pengaturan awal. Tekan Simpan Perubahan untuk menyimpannya.');
   });
 
   window.addEventListener('beforeunload', function (event) { if (isDirty()) event.preventDefault(); });
@@ -379,7 +401,7 @@
         const publicIsNewer = published.updatedAt && published.updatedAt > savedAt && !same(fromDraft, published);
         const usePublic = publicIsNewer && await F.dialog({
           title: 'Website publik lebih baru', cancel: 'Tetap pakai Draft', confirm: 'Pakai versi publik',
-          body: 'Data website publik lebih baru daripada Draft di browser ini. Versi mana yang ingin Anda lanjutkan? Draft tetap tersimpan sampai Anda menekan Save.'
+          body: 'Data website publik lebih baru daripada Draft di browser ini. Versi mana yang ingin Anda lanjutkan? Draft tetap tersimpan sampai Anda menekan Simpan Perubahan.'
         });
         if (usePublic) {
           saved = fromDraft;

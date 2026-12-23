@@ -20,7 +20,7 @@ Isi repository publik bisa dilihat siapa saja, termasuk proyek yang Anda sembuny
 
 ### 2. Siapkan file
 
-1. Di Customizer, isi **SEO Settings → Alamat website** dengan alamat dari tabel di atas, lalu **Save**.
+1. Di Customizer, isi **SEO & Metadata → Alamat website** dengan alamat dari tabel di atas, lalu **Simpan Perubahan**.
 2. Buka **Backup & Restore** dan klik **Export Publish Package**.
 3. Ekstrak ZIP yang terunduh.
 
@@ -42,7 +42,7 @@ Website biasanya muncul dalam waktu sampai 10 menit.
 
 ## Memperbarui website
 
-1. Ubah isi di Customizer, lalu **Save**.
+1. Ubah isi di Customizer, lalu **Simpan Perubahan**.
 2. **Export Publish Package**, lalu ekstrak.
 3. Unggah semua isinya ke repository yang sama. File dengan nama sama otomatis ditimpa.
 4. Tunggu sampai 10 menit, lalu muat ulang website.
@@ -59,7 +59,7 @@ Orang lain yang menemukan alamat itu bisa membukanya, tetapi hanya mengubah brow
 
 ## Memeriksa pratinjau tautan
 
-Kirim alamat website ke diri Anda sendiri di WhatsApp. Bila gambar tidak muncul, periksa **Alamat website** di SEO Settings, lalu Export dan unggah lagi. Aplikasi pesan sering menyimpan pratinjau lama, jadi perubahan bisa terlambat terlihat.
+Kirim alamat website ke diri Anda sendiri di WhatsApp. Bila gambar tidak muncul, periksa **Alamat website** di SEO & Metadata, lalu Export dan unggah lagi. Aplikasi pesan sering menyimpan pratinjau lama, jadi perubahan bisa terlambat terlihat.
 
 ## Masalah yang sering muncul
 

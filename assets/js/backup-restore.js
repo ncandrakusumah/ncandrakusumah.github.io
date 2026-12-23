@@ -17,13 +17,13 @@
   const LAST_BACKUP_KEY = UPB.storage.DRAFT_KEY + ':backup';
 
   /* Semua file website. Diperbarui bila ada file baru di proyek ini. */
-  const FONTS = ['archivo-latin-ext-wdth', 'archivo-latin-wdth', 'bricolage-grotesque-latin-ext-wght', 'bricolage-grotesque-latin-wght',
-    'dm-sans-latin-ext-wght', 'dm-sans-latin-wght', 'instrument-sans-latin-ext-wght', 'instrument-sans-latin-wght', 'source-sans-3-latin-ext-wght', 'source-sans-3-latin-wght'];
+  const FONTS = ['bricolage-grotesque-latin-ext-wght', 'bricolage-grotesque-latin-wght',
+    'dm-sans-latin-ext-wght', 'dm-sans-latin-wght', 'instrument-sans-latin-ext-wght', 'instrument-sans-latin-wght', 'plus-jakarta-sans-latin-ext-wght', 'plus-jakarta-sans-latin-wght'];
   const SITE_FILES = ['favicon.ico', 'assets/icons/icon.svg']
     .concat(['style', 'responsive', 'layouts', 'themes'].map(function (n) { return 'assets/css/' + n + '.css'; }))
-    .concat(['config', 'theme', 'utils', 'schema', 'media', 'seo', 'portfolio', 'sections', 'app'].map(function (n) { return 'assets/js/' + n + '.js'; }))
+    .concat(['config', 'theme', 'utils', 'icons', 'schema', 'media', 'seo', 'portfolio', 'sections', 'app'].map(function (n) { return 'assets/js/' + n + '.js'; }))
     .concat(FONTS.map(function (n) { return 'assets/fonts/' + n + '-normal.woff2'; }))
-    .concat(['archivo', 'bricolage-grotesque', 'dm-sans', 'instrument-sans', 'source-sans-3'].map(function (n) { return 'assets/fonts/LICENSE-' + n + '.txt'; }));
+    .concat(['bricolage-grotesque', 'dm-sans', 'instrument-sans', 'plus-jakarta-sans'].map(function (n) { return 'assets/fonts/LICENSE-' + n + '.txt'; }));
   const CUSTOMIZER_FILES = ['assets/css/customizer.css']
     .concat(['storage', 'zip', 'customizer-fields', 'customizer-panels', 'project-manager', 'backup-restore', 'customizer'].map(function (n) { return 'assets/js/' + n + '.js'; }));
 
@@ -170,11 +170,11 @@
       body: el('div', {},
         facts([['Nama', c.identity.fullName], ['Dibuat', isNaN(date) ? 'Tidak diketahui' : when(date.toISOString())], ['Proyek', String(c.projects.length)], ['Gambar', String(result.blobs.size)]]),
         notes.map(function (note) { return el('p', {}, note); }),
-        el('p', {}, 'Isi Customizer sekarang diganti seluruhnya. Periksa hasilnya di Preview, lalu tekan Save. Sebelum Save, Cancel masih bisa mengembalikannya.'))
+        el('p', {}, 'Isi Customizer sekarang diganti seluruhnya. Periksa hasilnya di Preview, lalu tekan Simpan Perubahan. Sebelum disimpan, tombol Batal masih bisa mengembalikannya.'))
     });
     if (!yes) return;
     ctx.replaceAll(c, result.blobs);
-    F.toast('Backup dimuat. Periksa Preview, lalu tekan Save untuk menyimpannya.');
+    F.toast('Backup dimuat. Periksa Preview, lalu tekan Simpan Perubahan untuk menyimpannya.');
   }
 
   /* ---------- Publish Package ---------- */
@@ -208,6 +208,8 @@
     const config = U.clone(ctx.saved);
     found.missing.forEach(function (id) { delete config.media[id]; });
     config.updatedAt = now.toISOString();
+    // Tanpa dashboard di paketnya, tombol Customize akan menuju halaman yang tidak ada.
+    if (!includeCustomizer) config.layout.customizeButton = false;
     const files = [{ name: 'data/site-data.js', data: siteData(config) }];
     found.images.forEach(function (blob, id) { files.push({ name: config.media[id].file, data: blob }); });
 
@@ -273,10 +275,10 @@
           el('li', {}, 'Export file website di bawah ini, lalu ekstrak ZIP-nya.'),
           el('li', {}, 'Unggah semua isinya ke repository GitHub Anda dan timpa file lama.'),
           el('li', {}, 'Tunggu beberapa menit sampai GitHub Pages memperbarui website.')),
-        !ctx.config.seo.siteUrl && el('p', { class: 'field__help' }, 'Alamat website belum diisi di ', el('a', { href: '#seo' }, 'SEO Settings'), ', jadi gambar tidak akan muncul saat tautan dibagikan.'),
+        !ctx.config.seo.siteUrl && el('p', { class: 'field__help' }, 'Alamat website belum diisi di ', el('a', { href: '#seo' }, 'SEO & Metadata'), ', jadi gambar tidak akan muncul saat tautan dibagikan.'),
         F.toggle({ target: options, key: 'includeCustomizer' }, { label: 'Sertakan Customizer', help: 'Supaya Anda bisa mengedit dari alamat website. Orang lain juga bisa membukanya, tetapi hanya mengubah browser mereka sendiri.' }, function () {}),
         task('Export Publish Package', 'publish', function () { return publish(ctx, options.includeCustomizer); }, 'primary')
-      ], 'Save hanya menyimpan di browser ini. Pengunjung melihat perubahan setelah langkah berikut.'),
+      ], 'Simpan hanya menyimpan di browser ini. Pengunjung melihat perubahan setelah langkah berikut.'),
       group('Backup', [
         facts([['Terakhir disimpan', when(ctx.savedAt)], ['Backup terakhir', when(lastBackup())], ['Gambar di browser ini', ctx.localImages()]]),
         task('Download Backup', 'backup', function () { return backup(ctx); }, 'primary')

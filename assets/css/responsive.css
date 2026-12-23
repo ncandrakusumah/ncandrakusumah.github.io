@@ -9,6 +9,7 @@
 }
 
 @media (min-width: 760px) {
+  .spotlight:not(.spotlight--text) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .detail__columns { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 48px; }
   .detail__gallery { columns: 2; column-gap: 20px; display: block; }
   .detail__gallery li { break-inside: avoid; margin-bottom: 20px; }

@@ -13,7 +13,7 @@
 
   function friendly(error) {
     if (error && (error.name === 'QuotaExceededError' || error.name === 'NS_ERROR_DOM_QUOTA_REACHED')) {
-      return new Error('Penyimpanan browser penuh. Hapus beberapa gambar, lalu coba Save lagi.');
+      return new Error('Penyimpanan browser penuh. Hapus beberapa gambar, lalu coba Simpan lagi.');
     }
     return new Error('Browser ini menolak penyimpanan. Matikan mode privat atau izinkan data situs, lalu coba lagi.');
   }
@@ -89,7 +89,7 @@
 
   /*
    * Gambar ditulis lebih dulu, lalu teks. Bila teks gagal disimpan, Draft lama tetap utuh;
-   * gambar yang terlanjur tersimpan dibersihkan pada Save berikutnya.
+   * gambar yang terlanjur tersimpan dibersihkan pada Simpan berikutnya.
    */
   async function saveDraft(config, blobs, alreadyStored) {
     const fresh = Array.from(blobs).filter(function (entry) { return !alreadyStored.has(entry[0]); });

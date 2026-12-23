@@ -42,7 +42,7 @@
     });
     img.addEventListener('error', function () {
       const replacement = options.fallback && options.fallback();
-      if (replacement) img.replaceWith(replacement);
+      if (replacement) img.replaceWith.apply(img, [].concat(replacement).filter(Boolean));
       else img.remove();
     }, { once: true });
     return img;
@@ -123,7 +123,7 @@
       // Browser tanpa pembuat WebP mengembalikan PNG; foto biasa lebih kecil sebagai JPEG.
       if (blob && blob.type !== 'image/webp' && !hasTransparency(canvas)) blob = await toBlob(canvas, 'image/jpeg', 0.88);
       if (!blob) throw new Error('Gambar tidak bisa diproses di browser ini.');
-      return { blob: blob, width: canvas.width, height: canvas.height, extension: EXTENSIONS[blob.type] };
+      return { blob: blob, width: canvas.width, height: canvas.height, extension: EXTENSIONS[blob.type], transparent: hasTransparency(canvas) };
     } finally {
       URL.revokeObjectURL(url);
     }

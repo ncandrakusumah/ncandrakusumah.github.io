@@ -53,7 +53,8 @@
       project.technologies.map(function (name) { return el('li', {}, name); }));
   }
 
-  function card(config, project) {
+  /* compact: kartu ringkas untuk Featured, hanya gambar, judul, dan deskripsi singkat. */
+  function card(config, project, compact) {
     const t = UPB.strings(config.seo.language);
     return el('li', { class: 'project' },
       el('div', { class: 'project__media' },
@@ -64,19 +65,20 @@
           }
         })),
       el('div', { class: 'project__body' },
-        el('p', { class: 'project__meta' },
+        !compact && el('p', { class: 'project__meta' },
           el('span', {}, categoryLabel(project.category)),
           project.date && el('time', { datetime: project.date }, U.formatDate(project.date, config.seo.language))),
         // Tautan judul melebar menutupi seluruh kartu lewat CSS.
         el('h3', { class: 'project__title' }, el('a', { href: '#project-' + project.slug }, project.title)),
         project.summary && el('p', { class: 'project__summary' }, project.summary),
-        project.status !== 'completed' && el('p', { class: 'project__status' }, t.status[project.status]),
-        tags(project, t),
-        links(project, t, 'project__links')));
+        !compact && project.status !== 'completed' && el('p', { class: 'project__status' }, t.status[project.status]),
+        !compact && tags(project, t),
+        !compact && links(project, t, 'project__links'),
+        el('span', { class: 'project__arrow', 'aria-hidden': 'true' }, UPB.icons.get('arrowUp'))));
   }
 
-  function grid(config, projects) {
-    return el('ul', { class: 'projects' }, projects.map(function (project) { return card(config, project); }));
+  function grid(config, projects, compact) {
+    return el('ul', { class: 'projects' }, projects.map(function (project) { return card(config, project, compact); }));
   }
 
   /* ---------- Creative Portfolio dengan filter dan pencarian ---------- */

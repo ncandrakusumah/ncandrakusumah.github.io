@@ -23,10 +23,10 @@ window.UPB = window.UPB || {};
   const LAYOUTS = {
     nav: ['inline', 'centered', 'minimal'],
     hero: ['split', 'centered', 'background', 'editorial'],
-    projects: ['grid-3', 'grid-2', 'masonry', 'list'],
+    projects: ['grid-4', 'grid-3', 'grid-2', 'masonry', 'list'],
     about: ['photo-side', 'photo-top', 'text-only'],
     skills: ['grouped', 'tags', 'bars'],
-    experience: ['timeline', 'list'],
+    experience: ['horizontal', 'timeline', 'list'],
     services: ['cards', 'list'],
     contact: ['split', 'centered'],
     footer: ['columns', 'simple']
@@ -38,15 +38,15 @@ window.UPB = window.UPB || {};
    * categories : bagian menampilkan proyek dari kategori tersebut
    */
   const SECTIONS = [
-    { id: 'hero', title: '', lock: 'first', nav: false },
-    { id: 'featured', title: 'Featured Projects', nav: false },
+    { id: 'hero', title: '', navLabel: 'Home', lock: 'first', nav: true },
+    { id: 'featured', title: 'Featured Projects', navLabel: 'Projects', nav: true },
     { id: 'portfolio', title: 'Creative Portfolio', navLabel: 'Portfolio', nav: true },
     { id: 'digital-products', title: 'Digital Products', nav: false, categories: ['digital-products'] },
     { id: 'education', title: 'Education & Innovation', navLabel: 'Education', nav: false, categories: ['education-learning'] },
     { id: 'ai-studio', title: 'AI Creative Studio', navLabel: 'AI Studio', nav: false, categories: ['ai-creative-studio', 'ai-video-production'] },
     { id: 'about', title: 'About Me', navLabel: 'About', nav: true },
-    { id: 'experience', title: 'Experience', nav: true },
-    { id: 'skills', title: 'Skills & Expertise', navLabel: 'Skills', nav: true },
+    { id: 'experience', title: 'The Journey', navLabel: 'Journey', nav: false },
+    { id: 'skills', title: 'Skills & Expertise', navLabel: 'Skills', nav: false },
     { id: 'services', title: 'Services', nav: true },
     { id: 'testimonials', title: 'Testimonials', nav: false },
     { id: 'articles', title: 'Articles & Journal', navLabel: 'Articles', nav: false },
@@ -59,6 +59,7 @@ window.UPB = window.UPB || {};
     const layout = {};
     Object.keys(LAYOUTS).forEach(function (key) { layout[key] = LAYOUTS[key][0]; });
     layout.heroBackground = { mediaId: null, overlay: 60 };
+    layout.customizeButton = false;
 
     return {
       schemaVersion: 1,
@@ -68,13 +69,16 @@ window.UPB = window.UPB || {};
         fullName: 'Nama Anda',
         nickname: '',
         brandName: '',
+        monogram: '',
         jobTitle: 'Jabatan atau keahlian utama',
         profession: '',
+        // Tiap baris menjadi satu baris judul; baris terakhir memakai warna aksen. Kosong berarti nama lengkap.
+        headline: '',
         tagline: 'Satu kalimat tentang apa yang Anda kerjakan dan siapa yang terbantu.',
         shortBio: '',
         fullBio: 'Ceritakan latar belakang, cara kerja, dan jenis proyek yang Anda cari. Dua atau tiga paragraf pendek sudah cukup.',
         location: '',
-        photo: { mediaId: null, alt: '', ratio: '4:5', focusX: 50, focusY: 50, zoom: 1 },
+        photo: { mediaId: null, alt: '', ratio: '4:5', focusX: 50, focusY: 50, zoom: 1, cutout: false },
         logo: { mediaId: null, alt: '' }
       },
       contact: {
@@ -96,7 +100,7 @@ window.UPB = window.UPB || {};
       },
       layout: layout,
       sections: SECTIONS.map(function (def) {
-        return {
+        const section = {
           id: def.id,
           enabled: true,
           showInNav: def.nav,
@@ -105,6 +109,9 @@ window.UPB = window.UPB || {};
           description: '',
           items: []
         };
+        // Hanya bagian Education yang punya gambar dan video sendiri.
+        if (def.id === 'education') { section.image = { mediaId: null, alt: '' }; section.videoUrl = ''; }
+        return section;
       }),
       projects: [],
       seo: { title: '', description: '', siteUrl: '', ogImage: { mediaId: null }, language: 'id', allowIndexing: true },
@@ -123,6 +130,7 @@ window.UPB = window.UPB || {};
     STATUSES: ['completed', 'in-progress', 'planned', 'archived'],
     PHOTO_RATIOS: ['4:5', '1:1', '3:4'],
     MAX_GALLERY: 12,
+    STAT_ICONS: ['graduation', 'layers', 'monitor', 'users', 'star', 'trophy', 'briefcase', 'eye', 'heart', 'clock'],
     defaults: defaults
   };
 
@@ -130,7 +138,7 @@ window.UPB = window.UPB || {};
   const STRINGS = {
     id: {
       skip: 'Lewati ke konten', menu: 'Menu', close: 'Tutup', mainNav: 'Navigasi utama',
-      viewWork: 'Lihat karya', contactMe: 'Hubungi saya', present: 'Sekarang',
+      viewWork: 'Jelajahi Karya Saya', contactMe: 'Hubungi Saya', aboutMe: 'Tentang Saya', viewAll: 'Lihat Semua', playVideo: 'Putar video', stats: 'Pencapaian', customize: 'Customize', present: 'Sekarang',
       nickname: 'Panggilan', profession: 'Profesi', location: 'Lokasi', email: 'Email', phone: 'Telepon',
       social: 'Media sosial', website: 'Website', demo: 'Demo', github: 'GitHub', video: 'Video',
       learnMore: 'Selengkapnya', readArticle: 'Baca artikel', photoOf: 'Foto', technologies: 'Teknologi',
@@ -148,7 +156,7 @@ window.UPB = window.UPB || {};
     },
     en: {
       skip: 'Skip to content', menu: 'Menu', close: 'Close', mainNav: 'Main navigation',
-      viewWork: 'View work', contactMe: 'Contact me', present: 'Present',
+      viewWork: 'Explore My Work', contactMe: 'Contact Me', aboutMe: 'About Me', viewAll: 'View All', playVideo: 'Play video', stats: 'Highlights', customize: 'Customize', present: 'Present',
       nickname: 'Goes by', profession: 'Profession', location: 'Location', email: 'Email', phone: 'Phone',
       social: 'Social media', website: 'Website', demo: 'Demo', github: 'GitHub', video: 'Video',
       learnMore: 'Learn more', readArticle: 'Read article', photoOf: 'Photo of', technologies: 'Technologies',

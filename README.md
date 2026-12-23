@@ -13,7 +13,7 @@ Website portofolio statis yang bisa diatur sendiri lewat dashboard, tanpa menuli
 
 ## Yang paling penting dipahami
 
-**Save di Customizer hanya menyimpan Draft di browser yang sedang Anda pakai.** Pengunjung dan perangkat lain tidak melihatnya. Website publik berubah setelah Anda menjalankan **Export Publish Package** dan mengunggah hasilnya.
+**Simpan Perubahan di Customizer hanya menyimpan Draft di browser yang sedang Anda pakai.** Pengunjung dan perangkat lain tidak melihatnya. Website publik berubah setelah Anda menjalankan **Export Publish Package** dan mengunggah hasilnya.
 
 Data browser bisa hilang, misalnya saat Anda menghapus data situs. Unduh backup secara rutin.
 
@@ -23,9 +23,13 @@ Customizer bukan sistem login dan bukan sistem multi-user. Siapa pun yang membuk
 
 - 14 bagian website yang bisa diaktifkan, diurutkan, dan diisi
 - 3 tema, warna kustom, dan variasi layout untuk 9 area
-- Project Manager dengan 12 kategori, galeri, pencarian, filter, dan halaman detail
+- Manajemen Proyek dengan 12 kategori, galeri, pencarian, filter, dan halaman detail
 - Upload gambar JPG, PNG, dan WebP dengan kompresi otomatis
 - Backup, Restore, Export Publish Package, dan Reset to Default
+
+## Isi awal
+
+`data/site-data.js` berisi contoh lengkap sesuai desain awal. Untuk memulai dari konfigurasi netral, tekan **Reset to Default** di Customizer, atau ganti isi file itu dengan `window.UPB_SITE_DATA = {};`.
 
 ## Struktur folder
 
@@ -47,6 +51,7 @@ Customizer bukan sistem login dan bukan sistem multi-user. Siapa pun yang membuk
 | `config.js` | Versi, kategori, daftar bagian, nilai awal, dan teks website |
 | `utils.js` | Pembuatan elemen yang aman, pemeriksaan alamat, tanggal |
 | `schema.js` | Merapikan dan memeriksa data |
+| `icons.js` | Ikon garis dan logo media sosial |
 | `media.js` | Menampilkan, memeriksa, dan mengompres gambar |
 | `theme.js` | Tema, warna, dan kontras |
 | `seo.js` | Judul, deskripsi, dan Open Graph |
@@ -61,7 +66,11 @@ Bila Anda menambah file baru ke website, daftarkan juga di `SITE_FILES` atau `CU
 
 ## Browser
 
-Diuji otomatis di Chromium, Firefox, dan WebKit (mesin Safari) versi akhir 2026.
+Versi awal diuji otomatis di Chromium, Firefox, dan WebKit (mesin Safari). Tampilan baru sesuai mockup baru diuji di Chromium.
+
+## Lisensi ikon
+
+Logo media sosial berasal dari Simple Icons (CC0). Merek tetap milik pemiliknya masing-masing.
 
 ## Lisensi font
 

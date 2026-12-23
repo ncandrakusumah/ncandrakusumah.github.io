@@ -42,7 +42,7 @@
     });
   }
 
-  /* Dipanggil saat Save: mencatat waktu hanya pada proyek yang berubah. */
+  /* Dipanggil saat Simpan: mencatat waktu hanya pada proyek yang berubah. */
   function stamp(config, previous) {
     const now = new Date().toISOString();
     config.projects.forEach(function (project) {
@@ -86,7 +86,7 @@
   async function remove(ctx, project) {
     const yes = await F.dialog({
       title: 'Hapus “' + (project.title || 'Tanpa judul') + '”?', confirm: 'Hapus proyek', danger: true,
-      body: 'Proyek dan gambarnya dihapus. Cancel masih bisa mengembalikannya sebelum Anda menekan Save.'
+      body: 'Proyek dan gambarnya dihapus. Tombol Batal masih bisa mengembalikannya sebelum Anda menekan Simpan Perubahan.'
     });
     if (!yes) return false;
     ctx.config.projects.splice(ctx.config.projects.indexOf(project), 1);
@@ -234,7 +234,7 @@
       group('Penayangan', [
         F.toggle(bind(project, 'visible'), { label: 'Tampilkan di website', help: 'Proyek yang disembunyikan tidak tampil, tetapi isinya tetap ada di file website. Jangan simpan hal rahasia di sini.' }, ch),
         F.toggle(bind(project, 'featured'), { label: 'Jadikan featured', help: 'Tampil juga di bagian Featured Projects.' }, ch),
-        F.text(bind(project, 'slug'), { label: 'Alamat halaman', max: 60, check: 'slug', placeholder: 'contoh-proyek', help: 'Terisi otomatis dari judul saat Save. Mengubahnya membuat tautan lama tidak berfungsi.' }, ch)
+        F.text(bind(project, 'slug'), { label: 'Alamat halaman', max: 60, check: 'slug', placeholder: 'contoh-proyek', help: 'Terisi otomatis dari judul saat Simpan. Mengubahnya membuat tautan lama tidak berfungsi.' }, ch)
       ]),
       el('div', { class: 'row' },
         F.button('Duplikasi', function () { duplicate(ctx, project); }, { icon: 'copy' }),
@@ -279,7 +279,7 @@
             button('Majukan', 'up', function () { shift(index, -1); }, { 'data-step': '-1', disabled: index === 0 }),
             button('Mundurkan', 'down', function () { shift(index, 1); }, { 'data-step': '1', disabled: index === items.length - 1 }),
             button('Hapus', 'trash', async function () {
-              const yes = await F.dialog({ title: 'Hapus ' + label + ' dari galeri?', body: 'Cancel masih bisa mengembalikannya sebelum Anda menekan Save.', confirm: 'Hapus gambar', danger: true });
+              const yes = await F.dialog({ title: 'Hapus ' + label + ' dari galeri?', body: 'Tombol Batal masih bisa mengembalikannya sebelum Anda menekan Simpan Perubahan.', confirm: 'Hapus gambar', danger: true });
               if (!yes) return;
               items.splice(index, 1);
               ctx.changed();

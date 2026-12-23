@@ -45,5 +45,5 @@ Draft tersimpan per browser dan per alamat. Draft di `localhost:8000` tidak munc
 | Halaman kosong | Pastikan ZIP sudah diekstrak, bukan dibuka dari dalam ZIP |
 | Preview tidak muncul | Pastikan `index.html` dan `customizer.html` berada di folder yang sama |
 | "Browser ini menolak penyimpanan" | Keluar dari mode privat dan izinkan data situs |
-| "Penyimpanan browser penuh" | Hapus gambar yang tidak dipakai, lalu Save lagi |
+| "Penyimpanan browser penuh" | Hapus gambar yang tidak dipakai, lalu Simpan lagi |
 | `Address already in use` | Ganti `8000` dengan angka lain, misalnya `8080` |

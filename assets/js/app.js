@@ -7,6 +7,7 @@
 
   const el = UPB.utils.el;
 
+  const inPreview = window.name === 'upb-preview' && window.parent !== window;
   let navObserver = null;
   let rendered = false;
   let current = null; // hasil gambar terakhir, dipakai halaman detail
@@ -15,18 +16,23 @@
     const identity = config.identity;
     const name = identity.brandName || identity.fullName;
 
+    // Tombol ke dashboard, hanya bila diaktifkan di Layout.
+    const customize = config.layout.customizeButton && el('a', { class: 'button button--small nav__customize', href: 'customizer.html' }, UPB.icons.get('gear'), t.customize);
+    if (customize && inPreview) customize.addEventListener('click', function (event) { event.preventDefault(); });
+    const hasNav = items.length > 0 || Boolean(customize);
+
     const nav = el('nav', { id: 'site-nav', class: 'nav', 'aria-label': t.mainNav },
       el('ul', {}, items.map(function (section) {
         return el('li', {}, el('a', { href: '#' + section.id }, section.navLabel));
-      })));
+      }), customize && el('li', {}, customize)));
     const toggle = el('button', { type: 'button', class: 'nav-toggle', 'aria-expanded': 'false', 'aria-controls': 'site-nav' }, t.menu);
 
     const header = el('header', { class: 'site-header' },
       el('div', { class: 'site-header__bar' },
         el('a', { class: 'brand', href: '#top' },
-          UPB.media.image(config, identity.logo, { alt: name, eager: true, class: 'brand__logo', fallback: function () { return el('span', {}, name); } })),
-        items.length > 0 && toggle, items.length > 0 && nav));
-    return { header: header, nav: nav, toggle: toggle, hasNav: items.length > 0 };
+          UPB.media.image(config, identity.logo, { alt: name, eager: true, class: 'brand__logo', fallback: function () { return [identity.monogram && el('span', { class: 'brand__mark', 'aria-hidden': 'true' }, identity.monogram), el('span', {}, name)]; } })),
+        hasNav && toggle, hasNav && nav));
+    return { header: header, nav: nav, toggle: toggle, hasNav: hasNav };
   }
 
   function setupNavigation(parts, t, alwaysCompact) {
@@ -41,7 +47,7 @@
     if (!parts.hasNav) { navObserver.observe(header); return; }
     const nav = parts.nav;
     const toggle = parts.toggle;
-    const links = Array.from(nav.querySelectorAll('a'));
+    const links = Array.from(nav.querySelectorAll('a[href^="#"]'));
 
     function setOpen(open, returnFocus) {
       header.classList.toggle('is-open', open);
@@ -77,12 +83,19 @@
     if (document.fonts) document.fonts.ready.then(function () { lastWidth = 0; fit(); syncHeight(); });
 
     // Menandai bagian yang sedang dibaca di menu.
+    const reading = new Set();
     const observer = new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {
         const target = links.find(function (a) { return a.hash === '#' + entry.target.id; });
         if (!target) return;
-        if (entry.isIntersecting) target.setAttribute('aria-current', 'true');
-        else target.removeAttribute('aria-current');
+        if (entry.isIntersecting) reading.add(target);
+        else reading.delete(target);
+      });
+      // Di perbatasan dua bagian, hanya bagian yang paling bawah yang ditandai.
+      const active = links.filter(function (a) { return reading.has(a); }).pop();
+      links.forEach(function (a) {
+        if (a === active) a.setAttribute('aria-current', 'true');
+        else a.removeAttribute('aria-current');
       });
     }, { rootMargin: '-45% 0px -54% 0px' });
     document.querySelectorAll('main > section').forEach(function (node) { observer.observe(node); });
@@ -191,6 +204,6 @@
   }
 
   UPB.app = { render: render };
-  if (window.name === 'upb-preview' && window.parent !== window) startPreview();
+  if (inPreview) startPreview();
   else render(window.UPB_SITE_DATA, { preview: new URLSearchParams(location.search).get('preview') === '1' });
 })(window.UPB);

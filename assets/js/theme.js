@@ -7,7 +7,7 @@
 
   const root = document.documentElement;
   const MIN_CONTRAST = 4.5; // WCAG AA untuk teks biasa
-  const CUSTOM = ['--primary', '--on-primary', '--primary-text', '--secondary', '--on-secondary', '--secondary-text', '--muted-on-surface'];
+  const CUSTOM = ['--primary', '--on-primary', '--primary-text', '--highlight', '--secondary', '--on-secondary', '--secondary-text', '--muted-on-surface'];
 
   /* ---------- Perhitungan warna (format #RRGGBB) ---------- */
   function channels(hex) {
@@ -69,6 +69,7 @@
       root.style.setProperty('--on-' + name, textOn(color, text, bg));
       // Bidang memakai warna persis pilihan pengguna; teks memakai versi yang terbaca.
       root.style.setProperty('--' + name + '-text', readable(color, bg, text));
+      if (name === 'primary') root.style.setProperty('--highlight', readable(color, bg, text));
     });
     // Pada Tema A warna sekunder menjadi permukaan kartu, sehingga teks redupnya ikut menyesuaikan.
     if (overrides.secondary) {

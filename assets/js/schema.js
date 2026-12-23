@@ -29,6 +29,10 @@
 
   /* Bentuk item untuk setiap bagian yang berisi daftar. */
   const ITEMS = {
+    hero: function (r) { // statistik di bawah Hero
+      return { value: text(r.value, 20), label: text(r.label, 60), icon: pick(r.icon, C.STAT_ICONS) };
+    },
+    education: function (r) { return { text: text(r.text, 120) }; },
     experience: function (r) {
       return {
         role: text(r.role, 120), organization: text(r.organization, 120), start: date(r.start), end: date(r.end),
@@ -52,7 +56,7 @@
     }
   };
   // Kolom yang wajib terisi supaya item layak ditampilkan.
-  const REQUIRED = { experience: 'role', skills: 'name', services: 'name', testimonials: 'quote', articles: 'title' };
+  const REQUIRED = { hero: 'value', education: 'text', experience: 'role', skills: 'name', services: 'name', testimonials: 'quote', articles: 'title' };
 
   function normalizeSections(raw, base) {
     const byId = {};
@@ -65,7 +69,7 @@
       const d = Object.prototype.hasOwnProperty.call(byId, r.id) ? byId[r.id] : null;
       if (!d || seen[r.id]) return;
       seen[r.id] = true;
-      result.push({
+      const section = {
         id: d.id,
         enabled: bool(r.enabled, d.enabled),
         showInNav: bool(r.showInNav, d.showInNav),
@@ -77,7 +81,9 @@
             return Object.assign({ id: id(obj(item).id, d.id + '_' + (index + 1)) }, ITEMS[d.id](obj(item)));
           }).filter(function (item) { return item[REQUIRED[d.id]]; })
           : []
-      });
+      };
+      if (d.id === 'education') { section.image = mediaRef(r.image); section.videoUrl = U.safeUrl(r.videoUrl); }
+      result.push(section);
     });
     // Bagian yang tidak tercatat (misalnya dari versi lama) ditambahkan dengan nilai awal.
     base.forEach(function (section) { if (!seen[section.id]) result.push(section); });
@@ -163,7 +169,7 @@
     out.updatedAt = text(raw.updatedAt, 40);
 
     const limits = {
-      fullName: 120, nickname: 60, brandName: 120, jobTitle: 160, profession: 120,
+      fullName: 120, nickname: 60, brandName: 120, monogram: 6, headline: 160, jobTitle: 160, profession: 120,
       tagline: 240, shortBio: 600, fullBio: 8000, location: 160
     };
     Object.keys(limits).forEach(function (key) {
@@ -173,7 +179,8 @@
       ratio: pick(photo.ratio, C.PHOTO_RATIOS),
       focusX: number(photo.focusX, 0, 100, 50),
       focusY: number(photo.focusY, 0, 100, 50),
-      zoom: number(photo.zoom, 1, 3, 1)
+      zoom: number(photo.zoom, 1, 3, 1),
+      cutout: bool(photo.cutout, false)
     });
     out.identity.logo = mediaRef(identity.logo);
 
@@ -207,6 +214,8 @@
       // Batas bawah menjaga teks Hero tetap terbaca di atas foto apa pun.
       overlay: number(heroBackground.overlay, 40, 95, 60)
     };
+
+    out.layout.customizeButton = bool(layout.customizeButton, false);
 
     out.sections = normalizeSections(raw.sections, d.sections);
     out.projects = assignSlugs(list(raw.projects, 1000).map(normalizeProject).filter(function (p) { return p.title; }));

@@ -29,13 +29,13 @@
       } catch (error) { F.toast(error.message, 'error'); }
     }
     return el('div', { class: 'image-field' },
-      el('h3', {}, options.label),
+      el(options.heading || 'h3', {}, options.label),
       options.help && el('p', { class: 'field__help' }, options.help),
       url && el('img', { class: 'image-field__preview', src: url, alt: 'Gambar yang dipakai sekarang' }),
       F.filePicker(url ? 'Ganti gambar' : 'Pilih gambar', pick),
       url && options.alt && F.text(bind(ref, 'alt'), { label: 'Teks alternatif', max: 200, help: 'Dibacakan untuk pengunjung yang tidak bisa melihat gambar.' }, ctx.changed),
       url && F.button('Hapus gambar', async function () {
-        const yes = await F.dialog({ title: 'Hapus gambar ini?', body: 'Gambar dilepas dari website. Cancel masih bisa mengembalikannya sebelum Anda menekan Save.', confirm: 'Hapus gambar', danger: true });
+        const yes = await F.dialog({ title: 'Hapus gambar ini?', body: 'Gambar dilepas dari website. Tombol Batal masih bisa mengembalikannya sebelum Anda menekan Simpan Perubahan.', confirm: 'Hapus gambar', danger: true });
         if (!yes) return;
         ref.mediaId = null;
         ctx.changed(options.scrollTo);
@@ -66,7 +66,7 @@
               el('button', { type: 'button', class: 'btn', 'data-move': '1', disabled: index === items.length - 1, on: { click: function () { move(index, 1); } } }, F.icon('down'), 'Turunkan'),
               F.button('Hapus', async function () {
                 const label = options.name(item) || options.noun + ' ' + (index + 1);
-                const yes = await F.dialog({ title: 'Hapus “' + label + '”?', body: 'Cancel masih bisa mengembalikannya sebelum Anda menekan Save.', confirm: 'Hapus', danger: true });
+                const yes = await F.dialog({ title: 'Hapus “' + label + '”?', body: 'Tombol Batal masih bisa mengembalikannya sebelum Anda menekan Simpan Perubahan.', confirm: 'Hapus', danger: true });
                 if (!yes) return;
                 items.splice(items.indexOf(item), 1);
                 ctx.changed(options.scrollTo);
@@ -98,11 +98,24 @@
       ['Unggah foto profil', Boolean(c.identity.photo.mediaId), 'photo'],
       ['Isi kontak yang benar', c.contact.email !== d.contact.email && Boolean(c.contact.email || c.contact.phone), 'contact'],
       ['Tambahkan proyek pertama', c.projects.length > 0, 'projects'],
-      ['Tambahkan media sosial', c.social.length > 0, 'social'],
+      // Alamat tanpa nama akun, seperti https://www.youtube.com/, belum dihitung selesai.
+      ['Isi alamat media sosial Anda', c.social.length > 0 && c.social.every(function (s) { try { return new URL(U.safeUrl(s.url)).pathname.length > 1; } catch (error) { return false; } }), 'social'],
       ['Isi pengalaman, keahlian, atau layanan', c.sections.some(function (s) { return s.items.length > 0; }), 'sections']
     ];
     const done = steps.filter(function (s) { return s[1]; }).length;
+    // Kartu pintasan. Kartu Pratinjau membuka Preview; yang lain membuka panelnya.
+    const shortcuts = [
+      ['identity', 'Identitas & Profil', 'Atur nama, gelar, tagline, dan deskripsi.'], ['theme', 'Tema & Warna', 'Pilih tema, ubah warna utama, dan gaya tampilan.'],
+      ['sections', 'Kelola Section', 'Aktifkan, nonaktifkan, dan urutkan bagian website.'], ['projects', 'Manajemen Proyek', 'Tambah, edit, dan kelola semua proyek portofolio.'],
+      ['backup', 'Backup & Restore', 'Ekspor, impor, atau reset konfigurasi website.'], ['preview', 'Pratinjau Website', 'Lihat hasil perubahan secara langsung.']
+    ];
     return [
+      el('ul', { class: 'shortcuts' }, shortcuts.map(function (item) {
+        const inside = [F.icon(item[0]), el('strong', {}, item[1]), el('span', {}, item[2])];
+        return el('li', {}, item[0] === 'preview'
+          ? el('button', { type: 'button', class: 'shortcut', on: { click: ctx.openPreview } }, inside)
+          : el('a', { class: 'shortcut', href: '#' + item[0] }, inside));
+      })),
       group('Kelengkapan website', [
         el('p', {}, done + ' dari ' + steps.length + ' langkah selesai'),
         el('ul', { class: 'steps' }, steps.map(function (step) {
@@ -113,7 +126,7 @@
       ]),
       group('Cara perubahan sampai ke pengunjung', el('ol', { class: 'flow' },
         el('li', {}, el('strong', {}, 'Ubah.'), ' Hasilnya langsung terlihat di Preview.'),
-        el('li', {}, el('strong', {}, 'Save.'), ' Draft tersimpan di browser ini saja. Perangkat lain dan pengunjung belum melihatnya.'),
+        el('li', {}, el('strong', {}, 'Simpan.'), ' Draft tersimpan di browser ini saja. Perangkat lain dan pengunjung belum melihatnya.'),
         el('li', {}, el('strong', {}, 'Publikasikan.'), ' Export file website di ', el('a', { href: '#backup' }, 'Backup & Restore'), ', lalu unggah ke GitHub.'))),
       group('Informasi', el('dl', { class: 'facts' },
         el('div', {}, el('dt', {}, 'Versi'), el('dd', {}, C.APP_NAME + ' ' + C.VERSION)),
@@ -124,7 +137,7 @@
     ];
   }
 
-  /* ---------- 2. Personal Identity ---------- */
+  /* ---------- 2. Identitas & Profil ---------- */
   function identity(ctx) {
     const i = ctx.config.identity;
     const ch = function () { ctx.changed(); };
@@ -133,21 +146,23 @@
         F.text(bind(i, 'fullName'), { label: 'Nama lengkap', max: 120, required: 'Nama lengkap wajib diisi.' }, ch),
         F.text(bind(i, 'nickname'), { label: 'Nama panggilan', max: 60 }, ch),
         F.text(bind(i, 'brandName'), { label: 'Nama profesional atau brand', max: 120, help: 'Tampil di bagian atas dan bawah website. Kosongkan untuk memakai nama lengkap.' }, ch),
+        F.text(bind(i, 'monogram'), { label: 'Inisial logo', max: 6, placeholder: 'Contoh: NC.', help: 'Tampil di depan nama selama logo belum diunggah.' }, ch),
         F.text(bind(i, 'jobTitle'), { label: 'Gelar atau jabatan', max: 160 }, ch),
-        F.text(bind(i, 'profession'), { label: 'Profesi', max: 120 }, ch),
+        F.text(bind(i, 'profession'), { label: 'Profesi', max: 120, help: 'Tampil sebagai label di atas judul utama.' }, ch),
         F.text(bind(i, 'location'), { label: 'Lokasi', max: 160, placeholder: 'Kota, negara' }, ch)
       ]),
       group('Perkenalan', [
-        F.text(bind(i, 'tagline'), { label: 'Tagline', rows: 2, max: 240, help: 'Satu kalimat di bawah nama Anda.' }, ch),
+        F.text(bind(i, 'headline'), { label: 'Judul utama', rows: 3, max: 160, help: 'Tekan Enter untuk baris baru. Baris terakhir memakai warna aksen. Kosongkan untuk menampilkan nama lengkap.' }, ch),
+        F.text(bind(i, 'tagline'), { label: 'Tagline', rows: 3, max: 240, help: 'Satu kalimat di bawah judul utama.' }, ch),
         F.text(bind(i, 'shortBio'), { label: 'Deskripsi singkat', rows: 3, max: 600, help: 'Pembuka bagian About.' }, ch),
         F.text(bind(i, 'fullBio'), { label: 'Deskripsi lengkap', rows: 8, max: 8000, help: 'Beri baris kosong untuk memulai paragraf baru.' }, ch)
       ]),
-      group('Logo', imageField(ctx, { label: 'Logo pribadi atau brand', ref: i.logo, folder: 'profile', maxSide: 600, scrollTo: 'hero', help: 'Menggantikan nama di bagian atas website. PNG transparan paling cocok.' })),
-      notice([el('p', {}, 'Email dan telepon diatur di ', el('a', { href: '#contact' }, 'Contact Settings'), '. Foto diatur di ', el('a', { href: '#photo' }, 'Profile Photo'), '.')])
+      group('Logo', imageField(ctx, { label: 'Logo pribadi atau brand', ref: i.logo, folder: 'profile', maxSide: 600, scrollTo: 'hero', help: 'Menggantikan inisial dan nama di bagian atas website. PNG transparan paling cocok.' })),
+      notice([el('p', {}, 'Email dan telepon diatur di ', el('a', { href: '#contact' }, 'Kontak'), '. Foto diatur di ', el('a', { href: '#photo' }, 'Foto Profil'), '.')])
     ];
   }
 
-  /* ---------- 3. Profile Photo ---------- */
+  /* ---------- 3. Foto Profil ---------- */
   function photo(ctx) {
     const p = ctx.config.identity.photo;
     const url = ctx.imageUrl(p.mediaId);
@@ -164,7 +179,7 @@
       URL.revokeObjectURL(temp);
       if (!yes) return;
       ctx.storeImage(ready, p, 'profile');
-      Object.assign(p, { focusX: 50, focusY: 50, zoom: 1 });
+      Object.assign(p, { focusX: 50, focusY: 50, zoom: 1, cutout: ready.transparent });
       ctx.changed('hero');
       ctx.refresh('input[type="radio"]:checked');
       document.querySelector('.crop').scrollIntoView({ block: 'start' });
@@ -214,12 +229,13 @@
         }, update),
         F.range(bind(p, 'zoom'), { label: 'Perbesaran', min: 1, max: 3, step: 0.05, format: function (v) { return v.toFixed(2).replace('.', ',') + '×'; } }, update),
         x, y,
+        F.toggle(bind(p, 'cutout'), { label: 'Foto tanpa latar', help: 'Untuk PNG atau WebP transparan: potret berdiri langsung di atas tema, utuh tanpa bingkai. Dinyalakan otomatis bila foto Anda transparan.' }, function () { ctx.changed('hero'); }),
         F.text(bind(p, 'alt'), { label: 'Teks alternatif', max: 200, help: 'Dibacakan untuk pengunjung yang tidak bisa melihat foto. Contoh: Nadia tersenyum di studionya.' }, function () { ctx.changed(); })
       ]),
       group('Ganti atau hapus', [
         F.filePicker('Ganti foto', pick),
         F.button('Hapus foto', async function () {
-          const yes = await F.dialog({ title: 'Hapus foto profil?', body: 'Website kembali menampilkan inisial nama. Cancel masih bisa mengembalikan foto sebelum Anda menekan Save.', confirm: 'Hapus foto', danger: true });
+          const yes = await F.dialog({ title: 'Hapus foto profil?', body: 'Website kembali menampilkan inisial nama. Tombol Batal masih bisa mengembalikan foto sebelum Anda menekan Simpan Perubahan.', confirm: 'Hapus foto', danger: true });
           if (!yes) return;
           p.mediaId = null;
           ctx.changed('hero');
@@ -229,17 +245,27 @@
     ];
   }
 
-  /* ---------- 4. Theme & Colors ---------- */
+  /* ---------- 4. Tema & Warna ---------- */
   const THEME_NAMES = {
     executive: ['Dark Premium Executive', 'Profesional dan berwibawa'],
     creative: ['Creative Experimental', 'Berani dan ekspresif'],
     minimal: ['Minimal Modern', 'Bersih dan mudah dibaca']
   };
   /* Kartu memakai variabel warna asli dari themes.css lewat atribut data-theme. */
-  function themeCard(id, overrides) {
+  function themeCard(ctx, id, overrides) {
+    const identity = ctx.config.identity;
+    const lines = (identity.headline || identity.fullName).split('\n').filter(Boolean).slice(0, 4);
+    const photo = ctx.imageUrl(identity.photo.mediaId);
     const node = el('span', { class: 'theme-card', 'data-theme': id, 'aria-hidden': 'true' },
-      el('span', { class: 'theme-card__name' }, 'Aa'), el('span', { class: 'theme-card__line' }), el('span', { class: 'theme-card__button' }), el('span', { class: 'theme-card__field' }));
+      el('span', { class: 'theme-card__glow' }),
+      el('span', { class: 'theme-card__text' }, lines.map(function (line, index) {
+        return el('span', { class: lines.length > 1 && index === lines.length - 1 ? 'theme-card__accent' : null }, line);
+      }), el('span', { class: 'theme-card__line' }), el('span', { class: 'theme-card__line' }),
+      el('span', { class: 'theme-card__button' })),
+      photo ? el('img', { class: identity.photo.cutout ? 'theme-card__photo' : 'theme-card__photo theme-card__photo--framed', src: photo, alt: '' }) : el('span', { class: 'theme-card__initials' }, U.initials(identity.fullName)),
+      el('span', { class: 'theme-card__stats' }));
     ['primary', 'secondary'].forEach(function (name) { if (overrides[name]) node.style.setProperty('--' + name, overrides[name]); });
+    if (overrides.primary) node.style.setProperty('--highlight', overrides.primary);
     return node;
   }
 
@@ -284,14 +310,14 @@
     return [
       group('Tema', F.cards(bind(t, 'id'), {
         label: 'Pilih tema', class: 'choices--themes', choices: C.THEMES.map(function (id) {
-          return { value: id, label: THEME_NAMES[id][0], help: THEME_NAMES[id][1], picture: themeCard(id, t.overrides[id]) };
+          return { value: id, label: 'Tema ' + 'ABC'[C.THEMES.indexOf(id)], help: THEME_NAMES[id][0], picture: themeCard(ctx, id, t.overrides[id]) };
         })
-      }, function (id) { ctx.changed('hero'); ctx.refresh('input[value="' + id + '"]'); }), 'Preview langsung berubah. Tema baru dipakai setelah Anda menekan Save.'),
+      }, function (id) { ctx.changed('hero'); ctx.refresh('input[value="' + id + '"]'); }), 'Preview langsung berubah. Tema baru dipakai setelah Anda menekan Simpan Perubahan.'),
       group('Warna ' + THEME_NAMES[t.id][0], [colorField('primary', 'Warna utama'), colorField('secondary', 'Warna sekunder')], 'Setiap tema mengingat warnanya sendiri. Reset Theme mengembalikan warna asli.')
     ];
   }
 
-  /* ---------- 5. Layout Settings ---------- */
+  /* ---------- 5. Layout ---------- */
   // Gambar skema: "x y lebar tinggi jenis", t = teks, p = warna utama, s = gambar atau permukaan.
   const LAYOUT_TEXT = {
     hero: ['Hero', {
@@ -303,6 +329,7 @@
       minimal: ['Minimal', '4 6 12 4 t;48 5 8 2 t;48 9 8 2 t;0 15 60 25 s']
     }],
     projects: ['Project Grid', {
+      'grid-4': ['4 kolom', '3 5 12 13 s;17 5 12 13 s;31 5 12 13 s;45 5 12 13 s;3 22 12 13 s;17 22 12 13 s;31 22 12 13 s;45 22 12 13 s'],
       'grid-3': ['3 kolom', '4 5 16 12 s;22 5 16 12 s;40 5 16 12 s;4 22 16 12 s;22 22 16 12 s;40 22 16 12 s'], 'grid-2': ['2 kolom', '4 5 25 13 s;31 5 25 13 s;4 22 25 13 s;31 22 25 13 s'],
       masonry: ['Masonry', '4 5 16 18 s;22 5 16 10 s;40 5 16 14 s;4 25 16 10 s;22 17 16 18 s;40 21 16 14 s'], list: ['List', '4 5 20 13 s;28 7 22 3 t;28 13 16 2 t;4 22 20 13 s;28 24 22 3 t;28 30 16 2 t']
     }],
@@ -314,7 +341,7 @@
       grouped: ['Berkelompok', '4 6 14 3 t;4 13 24 1 t;4 19 24 1 t;4 25 24 1 t;32 6 14 3 t;32 13 24 1 t;32 19 24 1 t'], tags: ['Tag', '4 7 16 6 s;22 7 12 6 s;36 7 18 6 s;4 17 12 6 s;18 17 20 6 s;4 27 18 6 s'],
       bars: ['Bar tingkat', '4 8 14 2 t;24 7 30 4 p;4 18 14 2 t;24 17 20 4 p;4 28 14 2 t;24 27 26 4 p']
     }],
-    experience: ['Experience', { timeline: ['Timeline', '8 4 1 32 t;6 6 5 5 p;16 6 24 3 t;16 12 32 2 t;6 22 5 5 t;16 22 24 3 t;16 28 32 2 t'], list: ['List', '4 6 10 2 t;20 6 28 3 t;4 13 52 1 t;4 18 10 2 t;20 18 28 3 t;4 25 52 1 t;4 30 10 2 t;20 30 28 3 t'] }],
+    experience: ['Experience', { horizontal: ['Garis waktu mendatar', '4 14 52 1 t;4 12 5 5 p;18 12 5 5 p;32 12 5 5 p;46 12 5 5 p;4 21 10 3 t;18 21 10 3 t;32 21 10 3 t;46 21 10 3 t;4 27 9 1 t;18 27 9 1 t;32 27 9 1 t;46 27 9 1 t'], timeline: ['Timeline', '8 4 1 32 t;6 6 5 5 p;16 6 24 3 t;16 12 32 2 t;6 22 5 5 t;16 22 24 3 t;16 28 32 2 t'], list: ['List', '4 6 10 2 t;20 6 28 3 t;4 13 52 1 t;4 18 10 2 t;20 18 28 3 t;4 25 52 1 t;4 30 10 2 t;20 30 28 3 t'] }],
     services: ['Services', { cards: ['Kartu', '4 5 25 14 s;31 5 25 14 s;4 22 25 14 s;31 22 25 14 s'], list: ['List', '4 6 26 3 t;4 12 52 1 t;4 18 26 3 t;4 24 52 1 t;4 30 26 3 t'] }],
     contact: ['Contact', { split: ['Split', '4 10 16 5 t;28 10 28 3 t;28 18 28 3 t;28 26 12 5 p'], centered: ['Centered', '20 7 20 5 t;16 17 28 3 t;24 27 12 5 p'] }],
     footer: ['Footer', { columns: ['Kolom', '4 12 18 4 t;30 12 10 2 t;30 17 10 2 t;30 22 10 2 t;46 12 10 2 t;46 17 10 2 t;4 32 52 1 t'], simple: ['Sederhana', '4 26 52 1 t;4 31 16 2 t;26 31 12 2 t;46 31 10 2 t'] }]
@@ -341,8 +368,11 @@
       const label = LAYOUT_TEXT[area][0];
       const target = { nav: 'hero', projects: 'portfolio' }[area] || area;
       const extra = [];
-      if (area === 'hero' && l.hero === 'background') {
-        extra.push(imageField(ctx, { label: 'Gambar latar Hero', ref: l.heroBackground, folder: 'profile', maxSide: 1600, scrollTo: 'hero', help: 'Kosongkan untuk memakai foto profil.' }));
+      if (area === 'nav') {
+        extra.push(F.toggle(bind(l, 'customizeButton'), { label: 'Tombol Customize di menu website', help: 'Jalan pintas ke dashboard ini. Pengunjung ikut melihatnya, tetapi perubahan mereka hanya tersimpan di browser mereka sendiri.' }, function () { ctx.changed('hero'); }));
+      }
+      if (area === 'hero' && (l.hero === 'background' || l.hero === 'split')) {
+        extra.push(imageField(ctx, { label: 'Gambar latar Hero', heading: 'h2', ref: l.heroBackground, folder: 'profile', maxSide: 1600, scrollTo: 'hero', help: l.hero === 'split' ? 'Opsional, tampil samar di belakang teks dan foto pada Tema A.' : 'Kosongkan untuk memakai foto profil.' }));
         extra.push(F.range(bind(l.heroBackground, 'overlay'), { label: 'Lapisan penutup gambar', min: 40, max: 95, format: function (v) { return v + '%'; } }, function () { ctx.changed('hero'); }));
       }
       if (area === 'about' && !ctx.config.identity.photo.mediaId) extra.push(el('p', { class: 'field__help' }, 'Perbedaannya terlihat setelah foto profil diunggah.'));
@@ -357,7 +387,7 @@
     });
   }
 
-  /* ---------- 6. Section Manager ---------- */
+  /* ---------- 6. Kelola Section ---------- */
   function sectionName(section) {
     if (section.id === 'hero') return 'Hero';
     if (section.id === 'footer') return 'Footer';
@@ -416,7 +446,24 @@
   }
 
   /* Isi item untuk bagian yang berupa daftar. */
+  const STAT_ICON_NAMES = { graduation: 'Topi wisuda', layers: 'Lapisan', monitor: 'Layar', users: 'Orang', star: 'Bintang', trophy: 'Piala', briefcase: 'Tas kerja', eye: 'Mata', heart: 'Hati', clock: 'Jam' };
   const ITEM_EDITORS = {
+    hero: {
+      title: 'Statistik di bawah Hero', noun: 'Statistik', empty: 'Belum ada statistik.', name: function (i) { return [i.value, i.label].filter(Boolean).join(' '); },
+      create: function () { return { value: '', label: '', icon: C.STAT_ICONS[0] }; },
+      fields: function (i, ch) {
+        return [
+          F.text(bind(i, 'value'), { label: 'Angka', max: 20, required: 'Angka wajib diisi.', placeholder: 'Contoh: 20+' }, ch),
+          F.text(bind(i, 'label'), { label: 'Keterangan', max: 60, placeholder: 'Contoh: Tahun Mengajar' }, ch),
+          F.select(bind(i, 'icon'), { label: 'Ikon', choices: C.STAT_ICONS.map(function (id) { return [id, STAT_ICON_NAMES[id]]; }) }, function () { ch(); })
+        ];
+      }
+    },
+    education: {
+      title: 'Daftar unggulan', noun: 'Poin', empty: 'Belum ada poin unggulan.', name: function (i) { return i.text; },
+      create: function () { return { text: '' }; },
+      fields: function (i, ch) { return [F.text(bind(i, 'text'), { label: 'Teks', max: 120, required: 'Teks wajib diisi.' }, ch)]; }
+    },
     experience: {
       noun: 'Pengalaman', empty: 'Belum ada pengalaman.', name: function (i) { return i.role; },
       create: function () { return { role: '', organization: '', location: '', start: '', end: '', current: false, description: '' }; },
@@ -425,9 +472,9 @@
           F.text(bind(i, 'role'), { label: 'Jabatan atau peran', max: 120, required: 'Jabatan wajib diisi.' }, ch),
           F.text(bind(i, 'organization'), { label: 'Perusahaan atau organisasi', max: 120 }, ch),
           F.text(bind(i, 'location'), { label: 'Lokasi', max: 120 }, ch),
-          F.text(bind(i, 'start'), { label: 'Mulai', type: 'month', placeholder: '2024-03', check: 'date' }, ch),
+          F.text(bind(i, 'start'), { label: 'Mulai', placeholder: '2024 atau 2024-03', check: 'date', help: 'Tahun saja sudah cukup.' }, ch),
           F.toggle(bind(i, 'current'), { label: 'Masih berjalan' }, function () { ch(); ctx.refresh('[data-item="' + i.id + '"] .switch'); }),
-          !i.current && F.text(bind(i, 'end'), { label: 'Selesai', type: 'month', placeholder: '2025-08', check: 'date' }, ch),
+          !i.current && F.text(bind(i, 'end'), { label: 'Selesai', placeholder: '2025 atau 2025-08', check: 'date', help: 'Kosongkan bila tidak perlu ditampilkan.' }, ch),
           F.text(bind(i, 'description'), { label: 'Deskripsi', rows: 4, max: 3000 }, ch)
         ];
       }
@@ -488,10 +535,10 @@
     const editor = ITEM_EDITORS[section.id];
     const isProjects = ['featured', 'portfolio', 'digital-products', 'education', 'ai-studio'].indexOf(section.id) >= 0;
     const elsewhere = {
-      hero: ['Isi Hero berasal dari ', ['identity', 'Personal Identity'], ' dan ', ['photo', 'Profile Photo'], '. Susunannya ada di ', ['layout', 'Layout Settings'], '.'],
-      footer: ['Footer memakai nama, menu, dan tautan dari ', ['identity', 'Personal Identity'], ' dan ', ['social', 'Social Media'], '.'],
-      about: ['Teksnya berasal dari ', ['identity', 'Personal Identity'], '.'],
-      contact: ['Isinya berasal dari ', ['contact', 'Contact Settings'], ' dan ', ['social', 'Social Media'], '.']
+      hero: ['Isi Hero berasal dari ', ['identity', 'Identitas & Profil'], ' dan ', ['photo', 'Foto Profil'], '. Susunannya ada di ', ['layout', 'Layout'], '.'],
+      footer: ['Footer memakai nama, menu, dan tautan dari ', ['identity', 'Identitas & Profil'], ' dan ', ['social', 'Media Sosial'], '.'],
+      about: ['Teksnya berasal dari ', ['identity', 'Identitas & Profil'], '.'],
+      contact: ['Isinya berasal dari ', ['contact', 'Kontak'], ' dan ', ['social', 'Media Sosial'], '.']
     }[section.id];
     return [
       el('p', {}, el('a', { class: 'back', href: '#sections' }, F.icon('back'), 'Semua bagian')),
@@ -499,21 +546,25 @@
         F.toggle(bind(section, 'enabled'), { label: 'Tampilkan bagian ini' }, ch),
         !def.lock && F.text(bind(section, 'title'), { label: 'Judul', max: 120, required: 'Judul bagian wajib diisi.' }, ch),
         !def.lock && F.text(bind(section, 'description'), { label: 'Deskripsi', rows: 3, max: 600 }, ch),
-        !def.lock && F.toggle(bind(section, 'showInNav'), { label: 'Tampilkan di menu website' }, ch),
-        !def.lock && F.text(bind(section, 'navLabel'), { label: 'Nama di menu', max: 40, help: 'Pilih kata yang pendek.' }, ch)
+        section.id !== 'footer' && F.toggle(bind(section, 'showInNav'), { label: 'Tampilkan di menu website' }, ch),
+        section.id !== 'footer' && F.text(bind(section, 'navLabel'), { label: 'Nama di menu', max: 40, help: 'Pilih kata yang pendek.' }, ch)
       ]),
-      editor && group('Isi', itemList(ctx, {
+      section.id === 'education' && group('Gambar dan video', [
+        imageField(ctx, { label: 'Gambar', ref: section.image, folder: 'projects', maxSide: 1400, scrollTo: section.id, alt: true, help: 'Tampil di samping judul. Ukuran mendatar paling cocok.' }),
+        F.text(bind(section, 'videoUrl'), { label: 'Tautan video', type: 'url', check: 'url', placeholder: 'https://www.youtube.com/watch?v=...', help: 'Tombol putar muncul di atas gambar setelah tautan diisi.' }, ch)
+      ]),
+      editor && group(editor.title || 'Isi', itemList(ctx, {
         items: section.items, noun: editor.noun, empty: editor.empty, name: editor.name, create: editor.create, scrollTo: section.id,
         fields: function (item, change) { return editor.fields(item, function () { change(); }, ctx); }
       })),
-      isProjects && notice(el('p', {}, 'Bagian ini menampilkan proyek' + (def.categories ? ' berkategori ' + def.categories.map(function (id) {
+      isProjects && notice(el('p', {}, 'Bagian ini ' + (section.id === 'education' ? 'juga ' : '') + 'menampilkan proyek' + (def.categories ? ' berkategori ' + def.categories.map(function (id) {
         return C.CATEGORIES.find(function (c) { return c.id === id; }).label;
-      }).join(' dan ') : section.id === 'featured' ? ' yang ditandai featured' : ' dari semua kategori') + ', yang dikelola di ', el('a', { href: '#projects' }, 'Project Manager'), '.')),
+      }).join(' dan ') : section.id === 'featured' ? ' yang ditandai featured' : ' dari semua kategori') + ', yang dikelola di ', el('a', { href: '#projects' }, 'Manajemen Proyek'), '.')),
       elsewhere && notice(el('p', {}, elsewhere.map(function (part) { return Array.isArray(part) ? el('a', { href: '#' + part[0] }, part[1]) : part; })))
     ];
   }
 
-  /* ---------- 8. Social Media ---------- */
+  /* ---------- 8. Media Sosial ---------- */
   const PLATFORMS = ['Instagram', 'LinkedIn', 'GitHub', 'YouTube', 'TikTok', 'Facebook', 'X', 'Threads', 'Behance', 'Dribbble', 'ArtStation', 'WhatsApp', 'Telegram', 'Lainnya'];
   function social(ctx) {
     return group('Tautan media sosial', itemList(ctx, {
@@ -532,7 +583,7 @@
     }));
   }
 
-  /* ---------- 9. Contact Settings ---------- */
+  /* ---------- 9. Kontak ---------- */
   function contact(ctx) {
     const c = ctx.config.contact;
     const ch = function () { ctx.changed('contact'); };
@@ -552,7 +603,7 @@
     ];
   }
 
-  /* ---------- 10. SEO Settings ---------- */
+  /* ---------- 10. SEO & Metadata ---------- */
   function seo(ctx) {
     const s = ctx.config.seo;
     const i = ctx.config.identity;
@@ -582,32 +633,33 @@
   }
 
   const PANELS = [
-    { id: 'overview', title: 'Overview', intro: 'Ringkasan website Anda dan langkah berikutnya.', render: overview },
-    { id: 'identity', title: 'Personal Identity', intro: 'Nama, peran, dan cerita Anda.', target: 'hero', render: identity,
+    { id: 'overview', title: 'Pengaturan Website', menu: 'Overview', intro: 'Kelola identitas, tampilan, konten, dan proyek website Anda.', render: overview },
+    { id: 'identity', title: 'Identitas & Profil', intro: 'Nama, peran, dan cerita Anda.', target: 'hero', render: identity,
       reset: function (c, d) {
         const keep = c.identity.photo;
         c.identity = d.identity;
         c.identity.photo = keep;
       } },
-    { id: 'photo', title: 'Profile Photo', intro: 'Foto yang tampil di Hero dan About.', target: 'hero', render: photo, reset: function (c, d) { c.identity.photo = d.identity.photo; } },
-    { id: 'theme', title: 'Theme & Colors', intro: 'Gaya visual dan warna website.', target: 'hero', render: theme, resetLabel: 'Reset Theme', resetText: 'Warna asli tema yang sedang dipakai dikembalikan. Pilihan tema tidak berubah.',
+    { id: 'photo', title: 'Foto Profil', intro: 'Foto yang tampil di Hero dan About.', target: 'hero', render: photo, reset: function (c, d) { c.identity.photo = d.identity.photo; } },
+    { id: 'theme', title: 'Tema & Warna', intro: 'Gaya visual dan warna website.', target: 'hero', render: theme, resetLabel: 'Reset Theme', resetText: 'Warna asli tema yang sedang dipakai dikembalikan. Pilihan tema tidak berubah.',
       reset: function (c) { c.theme = UPB.theme.reset(c).theme; } },
-    { id: 'layout', title: 'Layout Settings', intro: 'Susunan setiap bagian website.', target: 'hero', render: layout, reset: function (c, d) { c.layout = d.layout; } },
-    { id: 'sections', title: 'Section Manager', intro: 'Aktifkan, urutkan, dan isi bagian website.', render: sections, resetText: 'Urutan, judul, dan status bagian kembali ke awal. Isi seperti pengalaman dan layanan tetap disimpan.',
+    { id: 'layout', title: 'Layout', intro: 'Susunan setiap bagian website.', target: 'hero', render: layout, reset: function (c, d) { c.layout = d.layout; } },
+    { id: 'sections', title: 'Kelola Section', intro: 'Aktifkan, urutkan, dan isi bagian website.', render: sections, resetText: 'Urutan, judul, dan status bagian kembali ke awal. Isi seperti pengalaman dan layanan tetap disimpan.',
       reset: function (c, d) {
         const items = {};
+        const education = c.sections.find(function (s) { return s.id === 'education'; });
         c.sections.forEach(function (s) { items[s.id] = s.items; });
         c.sections = d.sections;
-        c.sections.forEach(function (s) { s.items = items[s.id] || []; });
+        c.sections.forEach(function (s) { s.items = items[s.id] || []; if (s.id === 'education') { s.image = education.image; s.videoUrl = education.videoUrl; } });
       } },
-    { id: 'projects', title: 'Project Manager', intro: 'Karya yang Anda tampilkan.', target: 'portfolio', render: function (ctx) { return UPB.projectManager.list(ctx); } },
-    { id: 'social', title: 'Social Media', intro: 'Tampil di bagian Contact dan Footer.', target: 'contact', render: social, reset: function (c, d) { c.social = d.social; } },
-    { id: 'contact', title: 'Contact Settings', intro: 'Cara pengunjung menghubungi Anda.', target: 'contact', render: contact, reset: function (c, d) { c.contact = d.contact; } },
-    { id: 'seo', title: 'SEO Settings', intro: 'Tampilan di mesin pencari dan saat tautan dibagikan.', render: seo, reset: function (c, d) { c.seo = d.seo; } },
+    { id: 'projects', title: 'Manajemen Proyek', intro: 'Karya yang Anda tampilkan.', target: 'portfolio', render: function (ctx) { return UPB.projectManager.list(ctx); } },
+    { id: 'social', title: 'Media Sosial', intro: 'Tampil di bagian Contact dan Footer.', target: 'contact', render: social, reset: function (c, d) { c.social = d.social; } },
+    { id: 'contact', title: 'Kontak', intro: 'Cara pengunjung menghubungi Anda.', target: 'contact', render: contact, reset: function (c, d) { c.contact = d.contact; } },
+    { id: 'seo', title: 'SEO & Metadata', intro: 'Tampilan di mesin pencari dan saat tautan dibagikan.', render: seo, reset: function (c, d) { c.seo = d.seo; } },
     { id: 'backup', title: 'Backup & Restore', intro: 'Publikasikan, cadangkan, dan pulihkan website.', render: function (ctx) { return UPB.backupRestore.panel(ctx); } }
   ];
 
-  /* Rute "section-xxx" membuka isi satu bagian dari Section Manager. */
+  /* Rute "section-xxx" membuka isi satu bagian dari Kelola Section. */
   function find(route, config) {
     const panel = PANELS.find(function (p) { return p.id === route; });
     if (panel) return panel;
@@ -620,16 +672,17 @@
     };
   }
 
-  /* Memeriksa seluruh konfigurasi sebelum Save. Mengembalikan masalah pertama, atau null. */
+  /* Memeriksa seluruh konfigurasi sebelum Simpan. Mengembalikan masalah pertama, atau null. */
   function firstProblem(c) {
     const problems = [];
     function add(route, message, item) { if (message) problems.push({ route: route, message: message, item: item }); }
     if (!c.identity.fullName.trim()) add('identity', 'Nama lengkap wajib diisi.');
     c.sections.forEach(function (s) {
       if (s.id !== 'hero' && s.id !== 'footer' && !s.title.trim()) add('section-' + s.id, 'Judul bagian wajib diisi.');
-      const required = { experience: ['role', 'Jabatan'], skills: ['name', 'Nama keahlian'], services: ['name', 'Nama layanan'], testimonials: ['quote', 'Kutipan'], articles: ['title', 'Judul artikel'] }[s.id];
+      if (s.videoUrl !== undefined && F.check(s.videoUrl, { check: 'url' })) add('section-' + s.id, 'Tautan video belum benar.');
+      const required = { hero: ['value', 'Angka'], education: ['text', 'Teks'], experience: ['role', 'Jabatan'], skills: ['name', 'Nama keahlian'], services: ['name', 'Nama layanan'], testimonials: ['quote', 'Kutipan'], articles: ['title', 'Judul artikel'] }[s.id];
       s.items.forEach(function (item, index) {
-        const where = ' (' + s.title + ' nomor ' + (index + 1) + ')';
+        const where = ' (' + sectionName(s) + ' nomor ' + (index + 1) + ')';
         if (!item[required[0]].trim()) add('section-' + s.id, required[1] + ' wajib diisi' + where + '.', item.id);
         if (item.url !== undefined && F.check(item.url, { check: 'link' })) add('section-' + s.id, 'Tautan belum benar' + where + '.', item.id);
         ['start', 'end', 'date'].forEach(function (key) { if (item[key] && F.check(item[key], { check: 'date' })) add('section-' + s.id, 'Tanggal belum benar' + where + '.', item.id); });
