@@ -2,7 +2,7 @@
 window.UPB_SITE_DATA = {
   "schemaVersion": 1,
   "appVersion": "1.0.0",
-  "updatedAt": "2026-12-23T04:57:38.057Z",
+  "updatedAt": "2026-12-23T05:10:30.658Z",
   "identity": {
     "fullName": "Nurhayat Candra Kusumah",
     "nickname": "Candra",
@@ -489,7 +489,7 @@ window.UPB_SITE_DATA = {
     }
   ],
   "seo": {
-    "title": "N Candra Kusumah – Educator, Creative Designer & Digital Innovator",
+    "title": "Canverse - N Candra Kusumah",
     "description": "Portofolio N. Candra Kusumah, S.ST., M.Kom.: pendidikan, desain, produk digital CanVerse, dan karya 3D.",
     "siteUrl": "https://ncandrakusumah.github.io/",
     "ogImage": {
