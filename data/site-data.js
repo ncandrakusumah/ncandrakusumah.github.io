@@ -2,7 +2,7 @@
 window.UPB_SITE_DATA = {
   "schemaVersion": 1,
   "appVersion": "1.0.0",
-  "updatedAt": "2026-12-23T04:20:01.644Z",
+  "updatedAt": "2026-12-23T04:42:12.807Z",
   "identity": {
     "fullName": "Nurhayat Candra Kusumah",
     "nickname": "Candra",
@@ -13,7 +13,7 @@ window.UPB_SITE_DATA = {
     "headline": "Menciptakan Ide.\nMembangun Inovasi.\nMenginspirasi Masa Depan.",
     "tagline": "Saya Nurhayat Candra Kusumah, S.ST., M.Kom., pendidik dan kreator digital yang menggabungkan pendidikan, desain, teknologi, dan kecerdasan buatan untuk menghasilkan karya serta solusi inovatif.",
     "shortBio": "Pendidik dan kreator digital yang menggabungkan pendidikan, desain, teknologi, dan kecerdasan buatan.",
-    "fullBio": "Karier saya sebagai pendidik dimulai pada 2006. Sejak itu saya mengajar di SMK Plus Sukaraja, SMKN 8 Garut, SMKN 1 Cibinong Bogor, dan SMKN 1 Garut.\n\nDi luar kelas, saya mengembangkan media pembelajaran interaktif, virtual tour 360°, aplikasi sekolah, karya 3D, dan ekosistem digital CanVerse.",
+    "fullBio": "Karier saya sebagai pendidik dimulai pada 2006. Sejak itu saya mengajar di SMA Darussalam Wanaraja, SMKN 8 Garut, SMK Plus Sukaraja,  SMKN 1 Cibinong Bogor, dan SMKN 1 Garut.\n\nDi luar kelas, saya mengembangkan media pembelajaran interaktif, virtual tour 360°, aplikasi sekolah, karya 3D, dan ekosistem digital CanVerse.",
     "location": "Garut - Jawa Barat",
     "photo": {
       "mediaId": "m_1p5i2g6a3f5g271c",
@@ -42,7 +42,7 @@ window.UPB_SITE_DATA = {
       "id": "s_1",
       "platform": "YouTube",
       "label": "",
-      "url": "https://www.youtube.com/",
+      "url": "https://youtube.com/@ncandrakusumah?si=YVMZ3fMvZi7zoBdM",
       "visible": true
     },
     {
@@ -192,10 +192,20 @@ window.UPB_SITE_DATA = {
       "items": [
         {
           "id": "experience_1",
-          "role": "Memulai karier sebagai pendidik",
+          "role": "Memulai karier sebagai pendidik di SMA Darussalam Wanaraja",
           "organization": "",
           "start": "2006",
-          "end": "",
+          "end": "2013",
+          "current": false,
+          "location": "",
+          "description": ""
+        },
+        {
+          "id": "experience_3",
+          "role": "Mengajar di SMKN 8 Garut",
+          "organization": "",
+          "start": "2008",
+          "end": "2019",
           "current": false,
           "location": "",
           "description": ""
@@ -205,17 +215,17 @@ window.UPB_SITE_DATA = {
           "role": "Bergabung di SMK Plus Sukaraja",
           "organization": "",
           "start": "2011",
-          "end": "",
+          "end": "2019",
           "current": false,
           "location": "",
           "description": ""
         },
         {
-          "id": "experience_3",
-          "role": "Mengajar di SMKN 8 Garut",
+          "id": "i_516w5m0j21202m4i",
+          "role": "Mengajar di SMKN 12 Garut",
           "organization": "",
-          "start": "2018",
-          "end": "",
+          "start": "2013",
+          "end": "2016",
           "current": false,
           "location": "",
           "description": ""
@@ -225,7 +235,7 @@ window.UPB_SITE_DATA = {
           "role": "PNS di SMKN 1 Cibinong Bogor",
           "organization": "",
           "start": "2019",
-          "end": "",
+          "end": "2023",
           "current": false,
           "location": "",
           "description": ""
