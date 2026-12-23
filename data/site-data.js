@@ -2,7 +2,7 @@
 window.UPB_SITE_DATA = {
   "schemaVersion": 1,
   "appVersion": "1.0.0",
-  "updatedAt": "2026-12-23T05:10:30.658Z",
+  "updatedAt": "2026-12-23T05:23:41.610Z",
   "identity": {
     "fullName": "Nurhayat Candra Kusumah",
     "nickname": "Candra",
@@ -49,7 +49,7 @@ window.UPB_SITE_DATA = {
       "id": "s_2",
       "platform": "TikTok",
       "label": "",
-      "url": "https://www.tiktok.com/",
+      "url": "https://www.tiktok.com/@aa_chan85?_r=1&_t=ZS-9CSVRUokZDp",
       "visible": true
     },
     {
