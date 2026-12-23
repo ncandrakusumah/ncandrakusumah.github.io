@@ -2,10 +2,10 @@
 window.UPB_SITE_DATA = {
   "schemaVersion": 1,
   "appVersion": "1.0.0",
-  "updatedAt": "2026-12-23T03:42:54.802Z",
+  "updatedAt": "2026-12-23T03:58:07.418Z",
   "identity": {
     "fullName": "Nurhayat Candra Kusumah",
-    "nickname": "",
+    "nickname": "Candra",
     "brandName": "N Candra Kusumah",
     "monogram": "",
     "jobTitle": "Educator, Creative Designer & Digital Innovator",
@@ -14,7 +14,7 @@ window.UPB_SITE_DATA = {
     "tagline": "Saya Nurhayat Candra Kusumah, S.ST., M.Kom., pendidik dan kreator digital yang menggabungkan pendidikan, desain, teknologi, dan kecerdasan buatan untuk menghasilkan karya serta solusi inovatif.",
     "shortBio": "Pendidik dan kreator digital yang menggabungkan pendidikan, desain, teknologi, dan kecerdasan buatan.",
     "fullBio": "Karier saya sebagai pendidik dimulai pada 2006. Sejak itu saya mengajar di SMK Plus Sukaraja, SMKN 8 Garut, SMKN 1 Cibinong Bogor, dan SMKN 1 Garut.\n\nDi luar kelas, saya mengembangkan media pembelajaran interaktif, virtual tour 360°, aplikasi sekolah, karya 3D, dan ekosistem digital CanVerse.",
-    "location": "",
+    "location": "Garut - Jawa Barat",
     "photo": {
       "mediaId": "m_1p5i2g6a3f5g271c",
       "alt": "N. Candra Kusumah berkacamata, mengenakan jas hitam dan dasi oranye, dengan tangan bersedekap",
@@ -25,7 +25,7 @@ window.UPB_SITE_DATA = {
       "cutout": true
     },
     "logo": {
-      "mediaId": "m_5408702232186s3l",
+      "mediaId": "m_2f32552p6f471g5v",
       "alt": ""
     }
   },
@@ -519,15 +519,15 @@ window.UPB_SITE_DATA = {
       "width": 600,
       "height": 362
     },
-    "m_5408702232186s3l": {
-      "file": "assets/images/profile/m_5408702232186s3l.webp",
-      "width": 600,
-      "height": 600
-    },
     "m_1p5i2g6a3f5g271c": {
       "file": "assets/images/profile/m_1p5i2g6a3f5g271c.webp",
       "width": 900,
       "height": 1200
+    },
+    "m_2f32552p6f471g5v": {
+      "file": "assets/images/profile/m_2f32552p6f471g5v.webp",
+      "width": 600,
+      "height": 200
     }
   }
 };
