@@ -13,7 +13,7 @@ Website portofolio statis yang bisa diatur sendiri lewat dashboard, tanpa menuli
 
 ## Yang paling penting dipahami
 
-**Simpan Perubahan di Customizer hanya menyimpan Draft di browser yang sedang Anda pakai.** Pengunjung dan perangkat lain tidak melihatnya. Website publik berubah setelah Anda menjalankan **Export Publish Package** dan mengunggah hasilnya.
+**Simpan Perubahan di Customizer hanya menyimpan Draft di browser yang sedang Anda pakai.** Pengunjung dan perangkat lain tidak melihatnya. Website publik berubah setelah Anda menekan **Publikasikan** (langsung ke GitHub), atau menjalankan **Export Publish Package** dan mengunggah hasilnya.
 
 Data browser bisa hilang, misalnya saat Anda menghapus data situs. Unduh backup secara rutin.
 
@@ -25,6 +25,7 @@ Customizer bukan sistem login dan bukan sistem multi-user. Siapa pun yang membuk
 - 3 tema, warna kustom, dan variasi layout untuk 9 area
 - Manajemen Proyek dengan 12 kategori, galeri, pencarian, filter, dan halaman detail
 - Upload gambar JPG, PNG, dan WebP dengan kompresi otomatis
+- Publikasi sekali klik ke GitHub dengan token milik Anda
 - Backup, Restore, Export Publish Package, dan Reset to Default
 
 ## Isi awal
@@ -60,6 +61,7 @@ Customizer bukan sistem login dan bukan sistem multi-user. Siapa pun yang membuk
 | `storage.js` | Draft di LocalStorage dan IndexedDB |
 | `customizer*.js` | Kerangka, form, dan panel dashboard |
 | `project-manager.js` | Pengelolaan proyek |
+| `publish.js` | Publikasi langsung ke GitHub |
 | `backup-restore.js`, `zip.js` | Backup, Restore, Export, dan Reset |
 
 Bila Anda menambah file baru ke website, daftarkan juga di `SITE_FILES` atau `CUSTOMIZER_FILES` dalam `backup-restore.js` supaya ikut terbawa saat Export.

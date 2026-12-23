@@ -127,7 +127,7 @@
       group('Cara perubahan sampai ke pengunjung', el('ol', { class: 'flow' },
         el('li', {}, el('strong', {}, 'Ubah.'), ' Hasilnya langsung terlihat di Preview.'),
         el('li', {}, el('strong', {}, 'Simpan.'), ' Draft tersimpan di browser ini saja. Perangkat lain dan pengunjung belum melihatnya.'),
-        el('li', {}, el('strong', {}, 'Publikasikan.'), ' Export file website di ', el('a', { href: '#backup' }, 'Backup & Restore'), ', lalu unggah ke GitHub.'))),
+        el('li', {}, el('strong', {}, 'Publikasikan.'), ' Kirim langsung ke GitHub, atau export dan unggah sendiri lewat ', el('a', { href: '#backup' }, 'Backup & Restore'), '.'))),
       group('Informasi', el('dl', { class: 'facts' },
         el('div', {}, el('dt', {}, 'Versi'), el('dd', {}, C.APP_NAME + ' ' + C.VERSION)),
         el('div', {}, el('dt', {}, 'Tema'), el('dd', {}, THEME_NAMES[c.theme.id][0])),

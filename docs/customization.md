@@ -7,6 +7,7 @@ Buka `customizer.html`. Di komputer, pengaturan ada di tengah dan Preview di kan
 | Tombol | Fungsinya |
 |---|---|
 | **Simpan Perubahan** | Menyimpan Draft di browser ini. Bisa juga dengan `Ctrl + S` atau `Cmd + S` |
+| **Publikasikan** | Menyimpan, lalu mengirim isi website ke GitHub. Butuh token, lihat [deployment.md](deployment.md) |
 | **Batal** | Membuang semua perubahan sejak simpanan terakhir |
 | **Reset** | Mengembalikan panel yang sedang dibuka ke awal. Masih bisa dibatalkan sebelum disimpan |
 
@@ -32,7 +33,7 @@ Status di bagian atas menunjukkan keadaan Anda: *Belum disimpan*, *Draft tersimp
 
 **SEO & Metadata.** Judul dan deskripsi di mesin pencari, alamat website, gambar saat tautan dibagikan, serta bahasa tombol dan tanggal. Isi **Alamat website** sebelum Export.
 
-**Backup & Restore.** Export, backup, restore, dan Reset to Default.
+**Backup & Restore.** Publikasi ke GitHub, Export, backup, restore, dan Reset to Default.
 
 Tombol bulan atau matahari di kanan atas mengganti dashboard antara mode gelap dan terang. Tampilan website tidak ikut berubah.
 
@@ -68,4 +69,4 @@ File backup tidak dikunci. Simpan di tempat yang hanya bisa Anda buka.
 
 ## Privasi
 
-Semua yang Anda isi ikut masuk ke file website saat Export, termasuk proyek yang disembunyikan dan nomor telepon yang tidak ditampilkan. Jangan menyimpan kata sandi, data pribadi yang rahasia, atau pekerjaan yang belum boleh diketahui orang lain.
+Semua yang Anda isi ikut masuk ke file website saat Publikasikan atau Export, termasuk proyek yang disembunyikan dan nomor telepon yang tidak ditampilkan. Jangan menyimpan kata sandi, data pribadi yang rahasia, atau pekerjaan yang belum boleh diketahui orang lain.

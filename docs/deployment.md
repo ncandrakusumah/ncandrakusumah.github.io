@@ -20,6 +20,8 @@ Isi repository publik bisa dilihat siapa saja, termasuk proyek yang Anda sembuny
 
 ### 2. Siapkan file
 
+Folder source code yang lengkap juga bisa langsung diunggah; lewati langkah ini bila Anda memakainya.
+
 1. Di Customizer, isi **SEO & Metadata → Alamat website** dengan alamat dari tabel di atas, lalu **Simpan Perubahan**.
 2. Buka **Backup & Restore** dan klik **Export Publish Package**.
 3. Ekstrak ZIP yang terunduh.
@@ -40,16 +42,46 @@ GitHub menerima paling banyak 100 file sekali unggah dan 25 MiB per file. Bila p
 
 Website biasanya muncul dalam waktu sampai 10 menit.
 
-## Memperbarui website
+## Memperbarui website sekali klik
+
+Setelah website pertama kali terunggah, perubahan berikutnya bisa dikirim langsung dari Customizer.
+
+### Siapkan token (sekali saja)
+
+Token adalah kunci agar Customizer boleh mengubah repository Anda.
+
+1. Di GitHub, buka **Settings → Developer settings → Personal access tokens → Fine-grained tokens**, lalu buat token baru.
+2. Beri nama bebas dan pilih masa berlaku.
+3. Di **Repository access**, pilih **Only select repositories**, lalu pilih repository website ini saja.
+4. Di **Permissions**, tambahkan **Contents** dan ubah menjadi **Read and write**.
+5. Buat tokennya, salin, dan simpan di pengelola kata sandi. GitHub hanya menampilkannya sekali.
+
+### Publikasikan
+
+1. Di Customizer, buka **Backup & Restore → Publikasikan langsung**. Isi nama repository dan tempel token.
+2. Tekan **Publikasikan**. Berikutnya cukup tekan tombol yang sama di bagian atas dashboard. Isi yang belum disimpan ikut disimpan.
+3. Tunggu sampai Customizer memberi tahu bahwa website publik sudah diperbarui, biasanya beberapa menit.
+
+### Keamanan token
+
+- Token tidak disimpan di browser, backup, maupun file website. Karena itu token diminta lagi setiap kali Customizer dibuka ulang.
+- Jangan membagikan token atau menempelkannya di komputer yang tidak Anda percaya. Bila bocor, hapus tokennya di halaman yang sama di GitHub.
+- Orang lain yang membuka Customizer Anda tidak bisa mengubah website tanpa token.
+
+### Yang dikirim
+
+Hanya isi website: data, gambar baru, serta judul dan pratinjau tautan. Gambar unggahan yang sudah tidak dipakai ikut dihapus. Untuk memperbarui kode ke versi baru, unggah file secara manual.
+
+## Memperbarui website secara manual
 
 1. Ubah isi di Customizer, lalu **Simpan Perubahan**.
 2. **Export Publish Package**, lalu ekstrak.
 3. Unggah semua isinya ke repository yang sama. File dengan nama sama otomatis ditimpa.
 4. Tunggu sampai 10 menit, lalu muat ulang website.
 
-Setelah berhasil, status di Customizer berubah menjadi *Sama dengan website publik* begitu halamannya dimuat ulang.
+Setelah unggahan manual, status di Customizer berubah menjadi *Sama dengan website publik* begitu halamannya dimuat ulang.
 
-Gambar yang tidak dipakai lagi tetap ada di repository. Untuk menghapusnya, buka filenya di GitHub, lalu pilih hapus. Riwayat repository tetap menyimpan versi lamanya.
+Dengan cara manual, gambar yang tidak dipakai lagi tetap ada di repository. Untuk menghapusnya, buka filenya di GitHub, lalu pilih hapus. Riwayat repository tetap menyimpan versi lamanya.
 
 ## Mengedit dari alamat website
 
@@ -66,7 +98,10 @@ Kirim alamat website ke diri Anda sendiri di WhatsApp. Bila gambar tidak muncul,
 | Gejala | Penyebab yang paling mungkin |
 |---|---|
 | Halaman 404 | Pages belum aktif, belum selesai, atau `index.html` berada di dalam folder lain |
-| Isi masih contoh awal | Yang diunggah adalah source code, bukan hasil Export |
+| Isi masih contoh awal | Perubahan Anda belum dipublikasikan dari Customizer |
+| Publikasikan: token ditolak | Token salah, kedaluwarsa, atau izin Contents belum **Read and write** |
+| Publikasikan: repository tidak ditemukan | Nama repository salah, atau token tidak diberi akses ke repository itu |
+| Publikasikan: belum versi terbaru | Unggah isi folder website terbaru sekali secara manual |
 | Isi masih versi lama | Tunggu sampai 10 menit, lalu muat ulang |
 | Gambar tidak muncul | Folder `assets/images` belum terunggah seluruhnya |
 

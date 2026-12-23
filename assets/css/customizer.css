@@ -33,11 +33,11 @@
   --c-field: #FFFFFF;
   --c-hover: #E9EDF2;
   --c-accent-text: #A34D00;
-  --c-focus: var(--c-focus);
+  --c-focus: #2563C9;
   --c-stage: #DDE2E8;
   --c-image: #C9D0D8;
   --c-danger-text: #B3261E;
-  --c-done: var(--c-done);
+  --c-done: #2E7D4F;
   --c-link: #1A4FB4;
   color-scheme: light;
 }
@@ -95,8 +95,13 @@ h1:focus { outline: none; }
 .status::before { content: ""; flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--c-done); }
 .status[data-state="dirty"]::before { background: var(--c-accent); }
 .status[data-state="draft"]::before { background: none; border: 2px solid var(--c-soft); }
-.actions { position: fixed; z-index: 5; inset: auto 0 0; display: grid; grid-template-columns: 1fr 2fr; gap: 8px; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); background: var(--c-card); border-top: 1px solid var(--c-line); }
+.actions { position: fixed; z-index: 5; inset: auto 0 0; display: grid; grid-template-columns: auto 1fr 1fr; gap: 8px; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); background: var(--c-card); border-top: 1px solid var(--c-line); }
 .actions__view { display: none; }
+.actions .btn { padding-inline: 10px; }
+#publish { border-color: var(--c-accent); }
+.publish-status { padding: 12px 14px; border: 1px solid var(--c-edge); border-radius: 8px; }
+.publish-status[data-state="done"] { border-color: var(--c-done); }
+.publish-status[data-state="error"] { border-color: var(--c-danger-text); color: var(--c-danger-text); }
 .workspace { grid-area: work; overflow: hidden; display: grid; grid-template-rows: minmax(0, 1fr); margin-bottom: 65px; }
 .editor { overflow-y: auto; padding: 18px 16px 48px; }
 
@@ -136,7 +141,7 @@ h1:focus { outline: none; }
 .field__help { color: var(--c-soft); font-size: 0.9375rem; }
 .field__help:empty, .field__error:empty { display: none; }
 .field__error { color: var(--c-danger-text); font-size: 0.9375rem; font-weight: 560; }
-input:not([type]), input[type="text"], input[type="url"], input[type="email"], input[type="tel"], input[type="month"], input[type="date"], input[type="search"], select, textarea {
+input:not([type]), input[type="text"], input[type="password"], input[type="url"], input[type="email"], input[type="tel"], input[type="month"], input[type="date"], input[type="search"], select, textarea {
   width: 100%; min-height: 46px; padding: 10px 12px; border: 1px solid var(--c-edge); border-radius: 8px; background: var(--c-field); color: inherit; font: inherit; line-height: 1.4;
 }
 textarea { resize: vertical; }
@@ -303,7 +308,7 @@ textarea { resize: vertical; }
   .topbar__menu { display: none; }
   .pagehead, .show-preview .pagehead { display: flex; padding: 22px 28px 4px; }
   .actions { position: static; display: flex; padding: 0; border: 0; background: none; }
-  .actions__view { display: inline-flex; }
+  .actions .btn { padding-inline: 16px; }
   .workspace { margin-bottom: 0; }
   .editor { padding: 18px 28px 64px; }
   .card { padding: 24px; }
@@ -311,6 +316,7 @@ textarea { resize: vertical; }
   .show-menu .scrim { display: none; }
   .toasts { bottom: 24px; }
 }
+@media (min-width: 1280px) { .actions__view { display: inline-flex; } }
 @media (min-width: 1180px) {
   /* Overview memakai lebar penuh; Preview dibuka dari kartu Pratinjau atau tombolnya. */
   body:not(.is-overview) .topbar__preview { display: none; }

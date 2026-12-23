@@ -13,7 +13,7 @@
   const F = UPB.fields;
   const $ = function (id) { return document.getElementById(id); };
 
-  const published = UPB.schema.normalize(window.UPB_SITE_DATA);
+  let published = UPB.schema.normalize(window.UPB_SITE_DATA);
   let saved = published;
   let savedAt = '';
   let working = U.clone(published);
@@ -150,7 +150,11 @@
     get savedAt() { return savedAt; },
     get saved() { return saved; },
     localBlob: function (id) { return blobs.get(id); },
-    ensureSaved: ensureSaved, replaceAll: replaceAll, resetEverything: resetEverything,
+    ensureSaved: ensureSaved,
+    saveNow: async function () { return !isDirty() || await save(); },
+    markPublished: function (config) { published = finalize(config); published.updatedAt = config.updatedAt; updateStatus(); },
+    openPublish: openPublish,
+    refreshPublish: function () { if (current.id === 'backup') renderPanel('#github-token input'); }, replaceAll: replaceAll, resetEverything: resetEverything,
     changed: function (scrollTo) { updateStatus(); schedulePreview(typeof scrollTo === 'string' ? scrollTo : ''); },
     refresh: function (focusSelector) { renderPanel(focusSelector); },
     go: function (route) { location.hash = route; },
@@ -187,6 +191,8 @@
   $('brand').prepend(UPB.icons.get('gear'));
   $('public-link').append(F.icon('external'));
   $('save').prepend(F.icon('save'));
+  $('publish').prepend(F.icon('publish'));
+  $('publish').addEventListener('click', function () { UPB.publish.run(ctx); });
 
   /* ---------- Navigasi ---------- */
   function renderMenu() {
@@ -250,6 +256,14 @@
     if (moveFocus) $('panel-title').focus();
   }
   window.addEventListener('hashchange', function () { navigate(true); });
+
+  /* Membuka panel publikasi dan menaruh kursor di kolom yang masih kosong. Pesannya tetap tampil. */
+  function openPublish(selector) {
+    if (current.id === 'backup') { renderPanel(selector); return; }
+    keepAlert = true;
+    window.addEventListener('hashchange', function () { renderPanel(selector); }, { once: true });
+    location.hash = 'backup';
+  }
 
   function setDrawer(open, returnFocus) {
     document.body.classList.toggle('show-menu', open);

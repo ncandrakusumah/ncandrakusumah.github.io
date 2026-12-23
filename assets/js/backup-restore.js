@@ -25,7 +25,7 @@
     .concat(FONTS.map(function (n) { return 'assets/fonts/' + n + '-normal.woff2'; }))
     .concat(['bricolage-grotesque', 'dm-sans', 'instrument-sans', 'plus-jakarta-sans'].map(function (n) { return 'assets/fonts/LICENSE-' + n + '.txt'; }));
   const CUSTOMIZER_FILES = ['assets/css/customizer.css']
-    .concat(['storage', 'zip', 'customizer-fields', 'customizer-panels', 'project-manager', 'backup-restore', 'customizer'].map(function (n) { return 'assets/js/' + n + '.js'; }));
+    .concat(['storage', 'zip', 'customizer-fields', 'customizer-panels', 'project-manager', 'backup-restore', 'publish', 'customizer'].map(function (n) { return 'assets/js/' + n + '.js'; }));
 
   /* ---------- Bantuan ---------- */
   function today() {
@@ -178,22 +178,22 @@
   }
 
   /* ---------- Publish Package ---------- */
-  function siteData(config) {
+  function siteDataText(config) {
     // "<" ditulis sebagai kode supaya isi pengguna tidak pernah bisa menutup atau membuka tag.
     const json = JSON.stringify(config, null, 2).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
-    return new Blob(['/* Dihasilkan oleh ' + C.APP_NAME + ' ' + C.VERSION + '. Ubah lewat Customizer. */\nwindow.UPB_SITE_DATA = ' + json + ';\n'], { type: 'text/javascript' });
+    return '/* Dihasilkan oleh ' + C.APP_NAME + ' ' + C.VERSION + '. Ubah lewat Customizer. */\nwindow.UPB_SITE_DATA = ' + json + ';\n';
   }
 
   /* Alamat dengan penanda waktu membuat browser pengunjung tidak memakai data lama. */
   function withFreshData(html, stamp) { return html.replace(/src="data\/site-data\.js(\?v=\d+)?"/, 'src="data/site-data.js?v=' + stamp + '"'); }
 
   /* SEO ditulis langsung ke HTML karena WhatsApp, LinkedIn, dan sejenisnya tidak menjalankan JavaScript. */
-  async function bakeIndex(config, stamp) {
-    const doc = new DOMParser().parseFromString(await (await fetchFile(ctxPage())).text(), 'text/html');
+  function bakeHtml(html, config, stamp) {
+    const doc = new DOMParser().parseFromString(html, 'text/html');
     if (!doc.getElementById('app')) throw new Error('index.html');
     UPB.seo.apply(doc, config);
     doc.documentElement.dataset.theme = config.theme.id;
-    return new Blob([withFreshData('<!DOCTYPE html>\n' + doc.documentElement.outerHTML + '\n', stamp)], { type: 'text/html' });
+    return withFreshData('<!DOCTYPE html>\n' + doc.documentElement.outerHTML + '\n', stamp);
   }
   // Halaman website yang sama dengan yang dipakai Preview.
   function ctxPage() { return document.getElementById('preview-frame').getAttribute('src'); }
@@ -210,12 +210,12 @@
     config.updatedAt = now.toISOString();
     // Tanpa dashboard di paketnya, tombol Customize akan menuju halaman yang tidak ada.
     if (!includeCustomizer) config.layout.customizeButton = false;
-    const files = [{ name: 'data/site-data.js', data: siteData(config) }];
+    const files = [{ name: 'data/site-data.js', data: new Blob([siteDataText(config)], { type: 'text/javascript' }) }];
     found.images.forEach(function (blob, id) { files.push({ name: config.media[id].file, data: blob }); });
 
     let complete = true;
     try {
-      files.unshift({ name: 'index.html', data: await bakeIndex(config, now.getTime()) });
+      files.unshift({ name: 'index.html', data: new Blob([bakeHtml(await (await fetchFile(ctxPage())).text(), config, now.getTime())], { type: 'text/html' }) });
       for (const path of SITE_FILES.concat(includeCustomizer ? CUSTOMIZER_FILES : [])) files.push({ name: path, data: await fetchFile(path) });
       if (includeCustomizer) {
         const html = await (await fetchFile('customizer.html')).text();
@@ -270,7 +270,8 @@
   function panel(ctx) {
     const group = UPB.panels.group;
     return [
-      group('Publikasikan website', [
+      UPB.publish.panel(ctx),
+      group('Publikasikan manual', [
         el('ol', { class: 'flow' },
           el('li', {}, 'Export file website di bawah ini, lalu ekstrak ZIP-nya.'),
           el('li', {}, 'Unggah semua isinya ke repository GitHub Anda dan timpa file lama.'),
@@ -278,7 +279,7 @@
         !ctx.config.seo.siteUrl && el('p', { class: 'field__help' }, 'Alamat website belum diisi di ', el('a', { href: '#seo' }, 'SEO & Metadata'), ', jadi gambar tidak akan muncul saat tautan dibagikan.'),
         F.toggle({ target: options, key: 'includeCustomizer' }, { label: 'Sertakan Customizer', help: 'Supaya Anda bisa mengedit dari alamat website. Orang lain juga bisa membukanya, tetapi hanya mengubah browser mereka sendiri.' }, function () {}),
         task('Export Publish Package', 'publish', function () { return publish(ctx, options.includeCustomizer); }, 'primary')
-      ], 'Simpan hanya menyimpan di browser ini. Pengunjung melihat perubahan setelah langkah berikut.'),
+      ], 'Tanpa token: unduh file website, lalu unggah sendiri ke GitHub.'),
       group('Backup', [
         facts([['Terakhir disimpan', when(ctx.savedAt)], ['Backup terakhir', when(lastBackup())], ['Gambar di browser ini', ctx.localImages()]]),
         task('Download Backup', 'backup', function () { return backup(ctx); }, 'primary')
@@ -293,5 +294,8 @@
     ];
   }
 
-  UPB.backupRestore = { panel: panel, download: download, readBackup: readBackup, lastBackup: lastBackup, when: when, SITE_FILES: SITE_FILES, CUSTOMIZER_FILES: CUSTOMIZER_FILES };
+  UPB.backupRestore = {
+    siteDataText: siteDataText, bakeHtml: bakeHtml, withFreshData: withFreshData, fetchFile: fetchFile, toBase64: toBase64,
+    panel: panel, download: download, readBackup: readBackup, lastBackup: lastBackup, when: when, SITE_FILES: SITE_FILES, CUSTOMIZER_FILES: CUSTOMIZER_FILES
+  };
 })(window.UPB);
