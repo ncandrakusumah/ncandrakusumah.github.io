@@ -1,34 +1,31 @@
-/*
- * Konfigurasi yang dilihat semua pengunjung website. Ubah lewat Customizer.
- * Ganti isinya dengan "window.UPB_SITE_DATA = {};" untuk memakai konfigurasi awal yang netral.
- */
+/* Dihasilkan oleh Universal Portfolio Builder 1.0.0. Ubah lewat Customizer. */
 window.UPB_SITE_DATA = {
   "schemaVersion": 1,
   "appVersion": "1.0.0",
-  "updatedAt": "2026-12-23T01:44:12.953Z",
+  "updatedAt": "2026-12-23T03:42:26.350Z",
   "identity": {
-    "fullName": "N. Candra Kusumah",
+    "fullName": "Nurhayat Candra Kusumah",
     "nickname": "",
-    "brandName": "N. Candra Kusumah",
-    "monogram": "NC.",
+    "brandName": "N Candra Kusumah",
+    "monogram": "",
     "jobTitle": "Educator, Creative Designer & Digital Innovator",
     "profession": "Educator · Creative Designer · Digital Innovator",
     "headline": "Menciptakan Ide.\nMembangun Inovasi.\nMenginspirasi Masa Depan.",
-    "tagline": "Saya N. Candra Kusumah, S.ST., M.Kom., pendidik dan kreator digital yang menggabungkan pendidikan, desain, teknologi, dan kecerdasan buatan untuk menghasilkan karya serta solusi inovatif.",
+    "tagline": "Saya Nurhayat Candra Kusumah, S.ST., M.Kom., pendidik dan kreator digital yang menggabungkan pendidikan, desain, teknologi, dan kecerdasan buatan untuk menghasilkan karya serta solusi inovatif.",
     "shortBio": "Pendidik dan kreator digital yang menggabungkan pendidikan, desain, teknologi, dan kecerdasan buatan.",
     "fullBio": "Karier saya sebagai pendidik dimulai pada 2006. Sejak itu saya mengajar di SMK Plus Sukaraja, SMKN 8 Garut, SMKN 1 Cibinong Bogor, dan SMKN 1 Garut.\n\nDi luar kelas, saya mengembangkan media pembelajaran interaktif, virtual tour 360°, aplikasi sekolah, karya 3D, dan ekosistem digital CanVerse.",
     "location": "",
     "photo": {
-      "mediaId": "foto-profil",
+      "mediaId": "m_1p5i2g6a3f5g271c",
       "alt": "N. Candra Kusumah berkacamata, mengenakan jas hitam dan dasi oranye, dengan tangan bersedekap",
       "ratio": "1:1",
       "focusX": 50,
-      "focusY": 0,
+      "focusY": 50,
       "zoom": 1,
       "cutout": true
     },
     "logo": {
-      "mediaId": null,
+      "mediaId": "m_5408702232186s3l",
       "alt": ""
     }
   },
@@ -492,11 +489,6 @@ window.UPB_SITE_DATA = {
     "allowIndexing": true
   },
   "media": {
-    "foto-profil": {
-      "file": "assets/images/profile/foto-profil.webp",
-      "width": 952,
-      "height": 1042
-    },
     "latar-hero": {
       "file": "assets/images/profile/latar-hero.webp",
       "width": 1600,
@@ -526,6 +518,16 @@ window.UPB_SITE_DATA = {
       "file": "assets/images/projects/3d-creative-works.webp",
       "width": 600,
       "height": 362
+    },
+    "m_5408702232186s3l": {
+      "file": "assets/images/profile/m_5408702232186s3l.webp",
+      "width": 600,
+      "height": 600
+    },
+    "m_1p5i2g6a3f5g271c": {
+      "file": "assets/images/profile/m_1p5i2g6a3f5g271c.webp",
+      "width": 900,
+      "height": 1200
     }
   }
 };
