@@ -2,7 +2,7 @@
 window.UPB_SITE_DATA = {
   "schemaVersion": 1,
   "appVersion": "1.0.0",
-  "updatedAt": "2026-12-23T03:58:07.418Z",
+  "updatedAt": "2026-12-23T04:04:32.038Z",
   "identity": {
     "fullName": "Nurhayat Candra Kusumah",
     "nickname": "Candra",
@@ -25,7 +25,7 @@ window.UPB_SITE_DATA = {
       "cutout": true
     },
     "logo": {
-      "mediaId": "m_2f32552p6f471g5v",
+      "mediaId": "m_3q72421c4q3f6b5x",
       "alt": ""
     }
   },
@@ -524,8 +524,8 @@ window.UPB_SITE_DATA = {
       "width": 900,
       "height": 1200
     },
-    "m_2f32552p6f471g5v": {
-      "file": "assets/images/profile/m_2f32552p6f471g5v.webp",
+    "m_3q72421c4q3f6b5x": {
+      "file": "assets/images/profile/m_3q72421c4q3f6b5x.webp",
       "width": 600,
       "height": 200
     }
