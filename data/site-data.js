@@ -2,7 +2,7 @@
 window.UPB_SITE_DATA = {
   "schemaVersion": 1,
   "appVersion": "1.0.0",
-  "updatedAt": "2026-12-23T03:42:26.350Z",
+  "updatedAt": "2026-12-23T03:42:54.802Z",
   "identity": {
     "fullName": "Nurhayat Candra Kusumah",
     "nickname": "",
