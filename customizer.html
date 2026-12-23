@@ -7,9 +7,10 @@
   <title>Customizer</title>
   <link rel="icon" href="favicon.ico" sizes="32x32">
   <link rel="icon" href="assets/icons/icon.svg" type="image/svg+xml">
+  <!-- Angka ?v= memaksa browser mengambil file baru setelah kode diperbarui. -->
   <!-- themes.css hanya dipakai untuk font dan contoh warna di kartu tema. -->
-  <link rel="stylesheet" href="assets/css/themes.css">
-  <link rel="stylesheet" href="assets/css/customizer.css">
+  <link rel="stylesheet" href="assets/css/themes.css?v=2026122317">
+  <link rel="stylesheet" href="assets/css/customizer.css?v=2026122317">
   <!-- Mode terang dipasang sebelum halaman digambar supaya tidak berkedip. -->
   <script>try { if (localStorage.getItem('upb:dashboard-mode') === 'light') document.documentElement.dataset.mode = 'light'; } catch (error) { /* penyimpanan ditolak: tetap gelap */ }</script>
 </head>
@@ -27,11 +28,17 @@
   <div id="scrim" class="scrim"></div>
 
   <header class="topbar">
-    <button type="button" id="menu-toggle" class="btn btn--bare topbar__menu" aria-expanded="false" aria-controls="sidebar">Menu</button>
-    <p id="status" class="status" role="status"></p>
-    <button type="button" id="preview-toggle" class="btn topbar__preview" aria-expanded="false" aria-controls="preview">Preview</button>
+    <a id="back" class="btn btn--bare topbar__back" href="index.html" aria-label="Kembali"></a>
+    <div class="topbar__title">
+      <p id="topbar-name" class="topbar__name">Customizer</p>
+      <p id="status" class="status" role="status"></p>
+    </div>
+    <button type="button" id="preview-toggle" class="btn topbar__preview" aria-expanded="false" aria-controls="preview"></button>
     <button type="button" id="mode-toggle" class="mode" role="switch" aria-checked="true" aria-label="Mode gelap dashboard" title="Mode gelap atau terang"><span id="mode-knob" class="mode__knob"></span></button>
+    <button type="button" id="menu-toggle" class="btn btn--bare topbar__menu" aria-expanded="false" aria-controls="sidebar" aria-label="Semua menu"></button>
   </header>
+  <!-- Pintasan berikon untuk layar kecil; menu lengkapnya tetap di sidebar. -->
+  <nav id="tabs" class="tabs" aria-label="Pintasan Customizer"></nav>
 
   <section class="pagehead" aria-labelledby="panel-title">
     <div class="pagehead__text">
@@ -42,7 +49,7 @@
     <div class="actions">
       <a id="public-link" class="btn actions__view" href="index.html" target="_blank" rel="noopener" title="Membuka versi yang sudah dipublikasikan">Lihat Website</a>
       <button type="button" id="cancel" class="btn" disabled>Batal</button>
-      <button type="button" id="save" class="btn btn--primary">Simpan Perubahan</button>
+      <button type="button" id="save" class="btn btn--primary"><span>Simpan<span class="save__more"> Perubahan</span></span></button>
       <button type="button" id="publish" class="btn" data-action="github">Publikasikan</button>
     </div>
   </section>
@@ -70,23 +77,23 @@
   <div id="alerts" class="toasts" role="alert"></div>
   <noscript><p>Customizer membutuhkan JavaScript.</p></noscript>
 
-  <script src="data/site-data.js?v=1798003421610"></script>
-  <script src="assets/js/config.js"></script>
-  <script src="assets/js/utils.js"></script>
-  <script src="assets/js/icons.js"></script>
-  <script src="assets/js/schema.js"></script>
-  <script src="assets/js/media.js"></script>
-  <script src="assets/js/theme.js"></script>
-  <script src="assets/js/seo.js"></script>
-  <script src="assets/js/portfolio.js"></script>
-  <script src="assets/js/sections.js"></script>
-  <script src="assets/js/storage.js"></script>
-  <script src="assets/js/zip.js"></script>
-  <script src="assets/js/customizer-fields.js"></script>
-  <script src="assets/js/customizer-panels.js"></script>
-  <script src="assets/js/project-manager.js"></script>
-  <script src="assets/js/backup-restore.js"></script>
-  <script src="assets/js/publish.js"></script>
-  <script src="assets/js/customizer.js"></script>
+  <script src="data/site-data.js?v=1798020622348"></script>
+  <script src="assets/js/config.js?v=2026122317"></script>
+  <script src="assets/js/utils.js?v=2026122317"></script>
+  <script src="assets/js/icons.js?v=2026122317"></script>
+  <script src="assets/js/schema.js?v=2026122317"></script>
+  <script src="assets/js/media.js?v=2026122317"></script>
+  <script src="assets/js/theme.js?v=2026122317"></script>
+  <script src="assets/js/seo.js?v=2026122317"></script>
+  <script src="assets/js/portfolio.js?v=2026122317"></script>
+  <script src="assets/js/sections.js?v=2026122317"></script>
+  <script src="assets/js/storage.js?v=2026122317"></script>
+  <script src="assets/js/zip.js?v=2026122317"></script>
+  <script src="assets/js/customizer-fields.js?v=2026122317"></script>
+  <script src="assets/js/customizer-panels.js?v=2026122317"></script>
+  <script src="assets/js/project-manager.js?v=2026122317"></script>
+  <script src="assets/js/backup-restore.js?v=2026122317"></script>
+  <script src="assets/js/publish.js?v=2026122317"></script>
+  <script src="assets/js/customizer.js?v=2026122317"></script>
 </body>
 </html>

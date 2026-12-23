@@ -137,28 +137,69 @@
     ];
   }
 
+  /* ---------- Foto profil: dipakai panel Identitas dan panel Foto Profil ---------- */
+  async function usePhoto(ctx, file, done) {
+    const p = ctx.config.identity.photo;
+    let ready;
+    try { ready = await UPB.media.process(file, 1200); } catch (error) { F.toast(error.message, 'error'); return; }
+    const temp = URL.createObjectURL(ready.blob);
+    const yes = await F.dialog({
+      title: 'Gunakan foto ini?', confirm: 'Gunakan foto', cancel: 'Batal',
+      body: el('div', {}, el('img', { class: 'dialog__photo', src: temp, alt: 'Foto yang dipilih' }),
+        el('p', {}, ready.width + ' × ' + ready.height + ' px, ' + Math.max(1, Math.round(ready.blob.size / 1024)) + ' KB setelah dikompres'))
+    });
+    URL.revokeObjectURL(temp);
+    if (!yes) return;
+    ctx.storeImage(ready, p, 'profile');
+    Object.assign(p, { focusX: 50, focusY: 50, zoom: 1, cutout: ready.transparent });
+    ctx.changed('hero');
+    done();
+  }
+  async function removePhoto(ctx, focusSelector) {
+    const yes = await F.dialog({ title: 'Hapus foto profil?', body: 'Website kembali menampilkan inisial nama. Tombol Batal masih bisa mengembalikan foto sebelum Anda menekan Simpan Perubahan.', confirm: 'Hapus foto', danger: true });
+    if (!yes) return;
+    ctx.config.identity.photo.mediaId = null;
+    ctx.changed('hero');
+    ctx.refresh(focusSelector);
+  }
+  function photoRow(ctx) {
+    const url = ctx.imageUrl(ctx.config.identity.photo.mediaId);
+    const pick = function (file) { return usePhoto(ctx, file, function () { ctx.refresh('.photo-row .file-button input'); }); };
+    return el('div', { class: 'photo-row', role: 'group', 'aria-labelledby': 'photo-row-label' },
+      el('p', { id: 'photo-row-label', class: 'photo-row__label' }, 'Foto Profil'),
+      el('div', { class: 'photo-row__frame' },
+        url ? el('span', { class: 'photo-row__image' }, el('img', { class: ctx.config.identity.photo.cutout ? 'is-cutout' : null, src: url, alt: 'Foto profil yang dipakai sekarang' })) : el('span', { 'aria-hidden': 'true' }, U.initials(ctx.config.identity.fullName)),
+        el('a', { class: 'photo-row__camera', href: '#photo', 'aria-label': 'Atur posisi dan potongan foto' }, F.icon('camera'))),
+      el('div', { class: 'photo-row__actions' },
+        F.fileButton(url ? 'Ganti Foto' : 'Pilih Foto', 'publish', pick),
+        url && F.button('Hapus', function () { return removePhoto(ctx, '.photo-row .file-button input'); }, { icon: 'trash', kind: 'remove' })));
+  }
+
   /* ---------- 2. Identitas & Profil ---------- */
   function identity(ctx) {
     const i = ctx.config.identity;
     const ch = function () { ctx.changed(); };
     return [
-      group('Nama dan peran', [
+      group('Profil utama', [
+        photoRow(ctx),
         F.text(bind(i, 'fullName'), { label: 'Nama lengkap', max: 120, required: 'Nama lengkap wajib diisi.' }, ch),
-        F.text(bind(i, 'nickname'), { label: 'Nama panggilan', max: 60 }, ch),
-        F.text(bind(i, 'brandName'), { label: 'Nama profesional atau brand', max: 120, help: 'Tampil di bagian atas dan bawah website. Kosongkan untuk memakai nama lengkap.' }, ch),
-        F.text(bind(i, 'monogram'), { label: 'Inisial logo', max: 6, placeholder: 'Contoh: NC.', help: 'Tampil di depan nama selama logo belum diunggah.' }, ch),
         F.text(bind(i, 'jobTitle'), { label: 'Gelar atau jabatan', max: 160 }, ch),
+        F.text(bind(i, 'tagline'), { label: 'Tagline', rows: 3, max: 240, help: 'Satu kalimat di bawah judul utama.' }, ch),
+        F.text(bind(i, 'shortBio'), { label: 'Deskripsi singkat', rows: 3, max: 600, help: 'Pembuka bagian About.' }, ch)
+      ]),
+      group('Tampilan di website', [
+        F.text(bind(i, 'headline'), { label: 'Judul utama', rows: 3, max: 160, help: 'Tekan Enter untuk baris baru. Baris terakhir memakai warna aksen. Kosongkan untuk menampilkan nama lengkap.' }, ch),
         F.text(bind(i, 'profession'), { label: 'Profesi', max: 120, help: 'Tampil sebagai label di atas judul utama.' }, ch),
+        F.text(bind(i, 'brandName'), { label: 'Nama profesional atau brand', max: 120, help: 'Tampil di bagian atas dan bawah website. Kosongkan untuk memakai nama lengkap.' }, ch),
+        F.text(bind(i, 'monogram'), { label: 'Inisial logo', max: 6, placeholder: 'Contoh: NC.', help: 'Tampil di depan nama selama logo belum diunggah.' }, ch)
+      ]),
+      group('Cerita dan info lain', [
+        F.text(bind(i, 'fullBio'), { label: 'Deskripsi lengkap', rows: 8, max: 8000, help: 'Beri baris kosong untuk memulai paragraf baru.' }, ch),
+        F.text(bind(i, 'nickname'), { label: 'Nama panggilan', max: 60 }, ch),
         F.text(bind(i, 'location'), { label: 'Lokasi', max: 160, placeholder: 'Kota, negara' }, ch)
       ]),
-      group('Perkenalan', [
-        F.text(bind(i, 'headline'), { label: 'Judul utama', rows: 3, max: 160, help: 'Tekan Enter untuk baris baru. Baris terakhir memakai warna aksen. Kosongkan untuk menampilkan nama lengkap.' }, ch),
-        F.text(bind(i, 'tagline'), { label: 'Tagline', rows: 3, max: 240, help: 'Satu kalimat di bawah judul utama.' }, ch),
-        F.text(bind(i, 'shortBio'), { label: 'Deskripsi singkat', rows: 3, max: 600, help: 'Pembuka bagian About.' }, ch),
-        F.text(bind(i, 'fullBio'), { label: 'Deskripsi lengkap', rows: 8, max: 8000, help: 'Beri baris kosong untuk memulai paragraf baru.' }, ch)
-      ]),
       group('Logo', imageField(ctx, { label: 'Logo pribadi atau brand', ref: i.logo, folder: 'profile', maxSide: 600, scrollTo: 'hero', help: 'Menggantikan inisial dan nama di bagian atas website. PNG transparan paling cocok.' })),
-      notice([el('p', {}, 'Email dan telepon diatur di ', el('a', { href: '#contact' }, 'Kontak'), '. Foto diatur di ', el('a', { href: '#photo' }, 'Foto Profil'), '.')])
+      notice([el('p', {}, 'Email dan telepon diatur di ', el('a', { href: '#contact' }, 'Kontak'), '. Posisi dan rasio foto diatur di ', el('a', { href: '#photo' }, 'Foto Profil'), '.')])
     ];
   }
 
@@ -167,23 +208,12 @@
     const p = ctx.config.identity.photo;
     const url = ctx.imageUrl(p.mediaId);
 
-    async function pick(file) {
-      let ready;
-      try { ready = await UPB.media.process(file, 1200); } catch (error) { F.toast(error.message, 'error'); return; }
-      const temp = URL.createObjectURL(ready.blob);
-      const yes = await F.dialog({
-        title: 'Gunakan foto ini?', confirm: 'Gunakan foto', cancel: 'Batal',
-        body: el('div', {}, el('img', { class: 'dialog__photo', src: temp, alt: 'Foto yang dipilih' }),
-          el('p', {}, ready.width + ' × ' + ready.height + ' px, ' + Math.max(1, Math.round(ready.blob.size / 1024)) + ' KB setelah dikompres'))
+    const pick = function (file) {
+      return usePhoto(ctx, file, function () {
+        ctx.refresh('input[type="radio"]:checked');
+        document.querySelector('.crop').scrollIntoView({ block: 'start' });
       });
-      URL.revokeObjectURL(temp);
-      if (!yes) return;
-      ctx.storeImage(ready, p, 'profile');
-      Object.assign(p, { focusX: 50, focusY: 50, zoom: 1, cutout: ready.transparent });
-      ctx.changed('hero');
-      ctx.refresh('input[type="radio"]:checked');
-      document.querySelector('.crop').scrollIntoView({ block: 'start' });
-    }
+    };
 
     if (!url) {
       return group('Unggah foto', [
@@ -234,13 +264,7 @@
       ]),
       group('Ganti atau hapus', [
         F.filePicker('Ganti foto', pick),
-        F.button('Hapus foto', async function () {
-          const yes = await F.dialog({ title: 'Hapus foto profil?', body: 'Website kembali menampilkan inisial nama. Tombol Batal masih bisa mengembalikan foto sebelum Anda menekan Simpan Perubahan.', confirm: 'Hapus foto', danger: true });
-          if (!yes) return;
-          p.mediaId = null;
-          ctx.changed('hero');
-          ctx.refresh('.picker input');
-        }, { icon: 'trash' })
+        F.button('Hapus foto', function () { return removePhoto(ctx, '.picker input'); }, { icon: 'trash' })
       ])
     ];
   }
@@ -370,6 +394,7 @@
       const extra = [];
       if (area === 'nav') {
         extra.push(F.toggle(bind(l, 'customizeButton'), { label: 'Tombol Customize di menu website', help: 'Jalan pintas ke dashboard ini. Pengunjung ikut melihatnya, tetapi perubahan mereka hanya tersimpan di browser mereka sendiri.' }, function () { ctx.changed('hero'); }));
+        extra.push(F.toggle(bind(l, 'themePicker'), { label: 'Pilih Tema Cepat di menu HP', help: 'Pengunjung bisa mencoba tiga tema dari menu. Pilihannya hanya berlaku di perangkat mereka, sampai tab ditutup.' }, function () { ctx.changed('hero'); }));
       }
       if (area === 'hero' && (l.hero === 'background' || l.hero === 'split')) {
         extra.push(imageField(ctx, { label: 'Gambar latar Hero', heading: 'h2', ref: l.heroBackground, folder: 'profile', maxSide: 1600, scrollTo: 'hero', help: l.hero === 'split' ? 'Opsional, tampil samar di belakang teks dan foto pada Tema A.' : 'Kosongkan untuk memakai foto profil.' }));
@@ -634,7 +659,7 @@
 
   const PANELS = [
     { id: 'overview', title: 'Pengaturan Website', menu: 'Overview', intro: 'Kelola identitas, tampilan, konten, dan proyek website Anda.', render: overview },
-    { id: 'identity', title: 'Identitas & Profil', intro: 'Nama, peran, dan cerita Anda.', target: 'hero', render: identity,
+    { id: 'identity', title: 'Identitas & Profil', intro: 'Atur informasi utama website Anda.', target: 'hero', render: identity,
       reset: function (c, d) {
         const keep = c.identity.photo;
         c.identity = d.identity;

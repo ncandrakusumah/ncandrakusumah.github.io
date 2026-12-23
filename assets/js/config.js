@@ -60,6 +60,7 @@ window.UPB = window.UPB || {};
     Object.keys(LAYOUTS).forEach(function (key) { layout[key] = LAYOUTS[key][0]; });
     layout.heroBackground = { mediaId: null, overlay: 60 };
     layout.customizeButton = false;
+    layout.themePicker = true;
 
     return {
       schemaVersion: 1,
@@ -138,7 +139,12 @@ window.UPB = window.UPB || {};
   const STRINGS = {
     id: {
       skip: 'Lewati ke konten', menu: 'Menu', close: 'Tutup', mainNav: 'Navigasi utama',
-      viewWork: 'Jelajahi Karya Saya', contactMe: 'Hubungi Saya', aboutMe: 'Tentang Saya', viewAll: 'Lihat Semua', playVideo: 'Putar video', stats: 'Pencapaian', customize: 'Customize', present: 'Sekarang',
+      viewWork: 'Jelajahi Karya Saya', contactMe: 'Hubungi Saya', aboutMe: 'Tentang Saya', viewAll: 'Lihat Semua', playVideo: 'Putar video', stats: 'Pencapaian', customize: 'Customize',
+      customizeFull: 'Customize Website', badgeNew: 'Baru', quickTheme: 'Pilih Tema Cepat', quickThemeNote: 'Hanya mengubah tampilan di perangkat ini.', themeName: 'Tema', showProjects: 'Daftar proyek', filterAll: 'Tampilkan semua kategori', searchHint: 'Cari proyek…',
+      // Nama menu bawaan yang ditampilkan di menu HP. Nama buatan pemilik tidak diubah.
+      navNames: { Home: 'Beranda', Projects: 'Proyek', Portfolio: 'Portofolio', Services: 'Layanan', About: 'Tentang Saya', Contact: 'Kontak', Articles: 'Artikel', Skills: 'Keahlian', Testimonials: 'Testimoni', Journey: 'Perjalanan', Education: 'Edukasi', 'Digital Products': 'Produk Digital' },
+      shortCategories: { 'digital-products': 'Produk', 'web-development': 'Web', 'mobile-applications': 'Aplikasi', '3d-modeling': '3D', 'character-design': 'Karakter', 'graphic-design': 'Grafis', 'ai-creative-studio': 'AI', 'ai-video-production': 'Video AI', 'animation-motion': 'Animasi', 'education-learning': 'Edukasi', experimental: 'Eksperimen', other: 'Lainnya' },
+      present: 'Sekarang',
       nickname: 'Panggilan', profession: 'Profesi', location: 'Lokasi', email: 'Email', phone: 'Telepon',
       social: 'Media sosial', website: 'Website', demo: 'Demo', github: 'GitHub', video: 'Video',
       learnMore: 'Selengkapnya', readArticle: 'Baca artikel', photoOf: 'Foto', technologies: 'Teknologi',
@@ -146,17 +152,21 @@ window.UPB = window.UPB || {};
       allCategories: 'Semua', searchProjects: 'Cari proyek', filterCategory: 'Filter kategori', projectCount: '{n} dari {total} proyek',
       noResults: 'Tidak ada proyek yang cocok', clearFilter: 'Tampilkan semua proyek', category: 'Kategori', date: 'Tanggal', statusLabel: 'Status',
       gallery: 'Galeri', imageNumber: 'gambar {n}',
-      hiddenNote: 'Bagian ini disembunyikan dari pengunjung sampai ada isinya.',
+      hiddenNote: 'Bagian ini disembunyikan dari pengunjung sampai ada isinya.', noProjectsNote: 'Tambahkan proyek pertama Anda untuk ditampilkan di portofolio. Pengunjung belum melihat bagian ini.',
       status: { completed: 'Selesai', 'in-progress': 'Sedang dikerjakan', planned: 'Direncanakan', archived: 'Diarsipkan' },
       empty: {
-        projects: 'Belum ada proyek di sini', about: 'Belum ada deskripsi diri', experience: 'Belum ada pengalaman',
+        projects: 'Belum Ada Proyek', about: 'Belum ada deskripsi diri', experience: 'Belum ada pengalaman',
         skills: 'Belum ada keahlian', services: 'Belum ada layanan', testimonials: 'Belum ada testimoni',
         articles: 'Belum ada artikel', contact: 'Belum ada kontak yang ditampilkan'
       }
     },
     en: {
       skip: 'Skip to content', menu: 'Menu', close: 'Close', mainNav: 'Main navigation',
-      viewWork: 'Explore My Work', contactMe: 'Contact Me', aboutMe: 'About Me', viewAll: 'View All', playVideo: 'Play video', stats: 'Highlights', customize: 'Customize', present: 'Present',
+      viewWork: 'Explore My Work', contactMe: 'Contact Me', aboutMe: 'About Me', viewAll: 'View All', playVideo: 'Play video', stats: 'Highlights', customize: 'Customize',
+      customizeFull: 'Customize Website', badgeNew: 'New', quickTheme: 'Quick Theme', quickThemeNote: 'Only changes the look on this device.', themeName: 'Theme', showProjects: 'Project list', filterAll: 'Show all categories', searchHint: 'Search projects…',
+      navNames: {},
+      shortCategories: { 'digital-products': 'Products', 'web-development': 'Web', 'mobile-applications': 'Apps', '3d-modeling': '3D', 'character-design': 'Characters', 'graphic-design': 'Graphics', 'ai-creative-studio': 'AI', 'ai-video-production': 'AI Video', 'animation-motion': 'Motion', 'education-learning': 'Education', experimental: 'Experiments', other: 'Other' },
+      present: 'Present',
       nickname: 'Goes by', profession: 'Profession', location: 'Location', email: 'Email', phone: 'Phone',
       social: 'Social media', website: 'Website', demo: 'Demo', github: 'GitHub', video: 'Video',
       learnMore: 'Learn more', readArticle: 'Read article', photoOf: 'Photo of', technologies: 'Technologies',
@@ -164,7 +174,7 @@ window.UPB = window.UPB || {};
       allCategories: 'All', searchProjects: 'Search projects', filterCategory: 'Filter by category', projectCount: '{n} of {total} projects',
       noResults: 'No matching projects', clearFilter: 'Show all projects', category: 'Category', date: 'Date', statusLabel: 'Status',
       gallery: 'Gallery', imageNumber: 'image {n}',
-      hiddenNote: 'Visitors will not see this section until it has content.',
+      hiddenNote: 'Visitors will not see this section until it has content.', noProjectsNote: 'Add your first project to show it here. Visitors do not see this section yet.',
       status: { completed: 'Completed', 'in-progress': 'In progress', planned: 'Planned', archived: 'Archived' },
       empty: {
         projects: 'No projects here yet', about: 'No bio yet', experience: 'No experience yet',

@@ -20,11 +20,11 @@
   const FONTS = ['bricolage-grotesque-latin-ext-wght', 'bricolage-grotesque-latin-wght',
     'dm-sans-latin-ext-wght', 'dm-sans-latin-wght', 'instrument-sans-latin-ext-wght', 'instrument-sans-latin-wght', 'plus-jakarta-sans-latin-ext-wght', 'plus-jakarta-sans-latin-wght'];
   const SITE_FILES = ['favicon.ico', 'assets/icons/icon.svg']
-    .concat(['style', 'responsive', 'layouts', 'themes'].map(function (n) { return 'assets/css/' + n + '.css'; }))
+    .concat(['style', 'responsive', 'layouts', 'themes', 'mobile'].map(function (n) { return 'assets/css/' + n + '.css'; }))
     .concat(['config', 'theme', 'utils', 'icons', 'schema', 'media', 'seo', 'portfolio', 'sections', 'app'].map(function (n) { return 'assets/js/' + n + '.js'; }))
     .concat(FONTS.map(function (n) { return 'assets/fonts/' + n + '-normal.woff2'; }))
     .concat(['bricolage-grotesque', 'dm-sans', 'instrument-sans', 'plus-jakarta-sans'].map(function (n) { return 'assets/fonts/LICENSE-' + n + '.txt'; }));
-  const CUSTOMIZER_FILES = ['assets/css/customizer.css']
+  const CUSTOMIZER_FILES = ['assets/css/customizer.css', 'assets/icons/folder-plus.svg']
     .concat(['storage', 'zip', 'customizer-fields', 'customizer-panels', 'project-manager', 'backup-restore', 'publish', 'customizer'].map(function (n) { return 'assets/js/' + n + '.js'; }));
 
   /* ---------- Bantuan ---------- */

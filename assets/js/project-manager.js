@@ -110,10 +110,10 @@
     if (!projects.length) {
       return [
         el('div', { class: 'card first-project' },
-          el('div', { class: 'first-project__art', 'aria-hidden': 'true' }, el('span'), el('span'), el('span')),
-          el('h2', {}, 'Tampilkan karya pertama Anda'),
-          el('p', { class: 'field__help' }, 'Cukup judul dan kategori untuk memulai. Gambar, cerita, dan tautan bisa menyusul.'),
-          F.button('Add Your First Project', function () { add(ctx); }, { kind: 'primary' })),
+          el('img', { class: 'first-project__art', src: 'assets/icons/folder-plus.svg', alt: '', width: 128, height: 104 }),
+          el('h2', {}, 'Belum Ada Proyek'),
+          el('p', { class: 'field__help' }, 'Tambahkan proyek pertama Anda untuk ditampilkan di portofolio. Cukup judul dan kategori untuk memulai. Gambar, cerita, dan tautan bisa menyusul.'),
+          F.button('Tambah Proyek', function () { add(ctx); }, { kind: 'primary', icon: 'plus' })),
         el('div', { class: 'card' }, el('h2', {}, 'Mulai dari kategori'), categoryGrid(ctx))
       ];
     }

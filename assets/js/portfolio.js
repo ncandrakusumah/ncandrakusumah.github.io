@@ -94,11 +94,20 @@
     const t = UPB.strings(config.seo.language);
     const results = el('div', {});
     const count = el('p', { class: 'browser__count', role: 'status' });
-    const search = el('input', { id: 'project-search', type: 'search', class: 'browser__search', autocomplete: 'off' });
+    const search = el('input', { id: 'project-search', type: 'search', class: 'browser__search', autocomplete: 'off', placeholder: t.searchHint });
     search.value = view.query;
     const chips = used.length > 1 ? [{ id: '', label: t.allCategories }].concat(used).map(function (category) {
-      return el('button', { type: 'button', class: 'chip', 'data-category': category.id, on: { click: function () { view.category = category.id; show(); } } }, category.label);
+      return el('button', { type: 'button', class: 'chip', 'data-category': category.id, on: { click: function () { view.category = category.id; show(); } } },
+        category.id && t.shortCategories[category.id]
+          ? [el('span', { class: 'chip__full' }, category.label), el('span', { class: 'chip__short' }, t.shortCategories[category.id])] : category.label);
     }) : [];
+
+    // Di layar kecil kategori berjajar satu baris yang bisa digeser; tombol ini membentangkan semuanya.
+    const chipRow = chips.length > 0 && el('div', { id: 'project-categories', class: 'browser__chips', role: 'group', 'aria-label': t.filterCategory }, chips);
+    const expand = chipRow && el('button', {
+      type: 'button', class: 'browser__filter', 'aria-expanded': 'false', 'aria-controls': 'project-categories', 'aria-label': t.filterAll,
+      on: { click: function () { expand.setAttribute('aria-expanded', String(chipRow.classList.toggle('is-expanded'))); } }
+    }, UPB.icons.get('filter'));
 
     function show() {
       const found = projects.filter(function (project) { return matches(project, view.query, view.category); });
@@ -115,8 +124,9 @@
 
     return [
       el('div', { class: 'browser' },
-        el('div', { class: 'browser__field' }, el('label', { for: 'project-search' }, t.searchProjects), search),
-        chips.length > 0 && el('div', { class: 'browser__chips', role: 'group', 'aria-label': t.filterCategory }, chips),
+        el('div', { class: 'browser__field' }, el('label', { for: 'project-search' }, t.searchProjects),
+          el('div', { class: 'browser__box' }, UPB.icons.get('search'), search, expand)),
+        chipRow,
         count),
       results
     ];

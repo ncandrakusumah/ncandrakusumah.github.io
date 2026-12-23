@@ -77,12 +77,30 @@
     }
   }
 
-  function apply(config) {
-    root.dataset.theme = config.theme.id;
+  /*
+   * Tema yang dipilih pengunjung lewat menu HP. Hanya berlaku di tab ini (sessionStorage),
+   * jadi website pemilik tidak berubah dan pilihan baru pemilik tetap terlihat pada kunjungan berikutnya.
+   */
+  const VISITOR_KEY = 'upb:visitor-theme:' + location.pathname.replace(/[^/]*$/, '');
+  const inPreview = window.name === 'upb-preview';
+  function visitorTheme(config) {
+    if (inPreview || (config.layout && config.layout.themePicker === false)) return '';
+    try {
+      const id = sessionStorage.getItem(VISITOR_KEY);
+      return UPB.config.THEMES.indexOf(id) >= 0 ? id : '';
+    } catch (error) { return ''; }
+  }
+  function chooseVisitorTheme(id) {
+    if (!inPreview) try { sessionStorage.setItem(VISITOR_KEY, id); } catch (error) { /* pilihan berlaku sampai halaman dimuat ulang */ }
+  }
+
+  function apply(config, themeId) {
+    const id = themeId || config.theme.id;
+    root.dataset.theme = id;
     Object.keys(UPB.config.LAYOUTS).forEach(function (area) {
       root.setAttribute('data-layout-' + area, config.layout[area]);
     });
-    applyColors(config.theme.overrides[config.theme.id]);
+    applyColors(config.theme.overrides[id]);
   }
 
   /* Reset Theme: salinan konfigurasi dengan warna asli untuk tema yang sedang dipakai. */
@@ -95,7 +113,9 @@
   // Dijalankan di <head>, sebelum CSS dan konten, supaya tema lain tidak sempat terlihat.
   // Customizer tidak punya atribut data-theme, jadi tampilannya tidak ikut berubah.
   const saved = window.UPB_SITE_DATA && window.UPB_SITE_DATA.theme;
-  if (root.dataset.theme && saved && UPB.config.THEMES.indexOf(saved.id) >= 0) root.dataset.theme = saved.id;
+  if (root.dataset.theme && saved && UPB.config.THEMES.indexOf(saved.id) >= 0) root.dataset.theme = visitorTheme(window.UPB_SITE_DATA) || saved.id;
 
-  UPB.theme = { apply: apply, reset: reset, contrast: contrast, token: token, MIN_CONTRAST: MIN_CONTRAST };
+  UPB.theme = {
+    visitorTheme: visitorTheme, chooseVisitorTheme: chooseVisitorTheme, apply: apply, reset: reset, contrast: contrast, token: token, MIN_CONTRAST: MIN_CONTRAST
+  };
 })(window.UPB);

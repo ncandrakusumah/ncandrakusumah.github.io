@@ -8,29 +8,82 @@
   const el = UPB.utils.el;
 
   const inPreview = window.name === 'upb-preview' && window.parent !== window;
+  /* Lencana Baru hilang setelah Customizer pernah dibuka di browser ini. */
+  function isNewHere() {
+    try { return !localStorage.getItem('upb:customizer-seen'); } catch (error) { return false; }
+  }
   let navObserver = null;
   let rendered = false;
   let current = null; // hasil gambar terakhir, dipakai halaman detail
+
+  const NAV_ICONS = {
+    hero: 'home', featured: 'layers', portfolio: 'image', services: 'briefcase', about: 'user', articles: 'article', contact: 'mail',
+    education: 'graduation', experience: 'clock', skills: 'trophy', testimonials: 'star', 'digital-products': 'monitor', 'ai-studio': 'star'
+  };
+  const THEME_LABELS = { executive: ['A', 'Dark Premium'], creative: ['B', 'Creative'], minimal: ['C', 'Minimal'] };
+
+  /* Satu baris menu. Di layar kecil: ikon, nama Indonesia, dan daftar proyek yang bisa dibuka. */
+  function navItem(section, config, t) {
+    const compactName = t.navNames[section.navLabel] || section.navLabel;
+    const same = compactName === section.navLabel;
+    const row = el('a', { href: '#' + section.id }, UPB.icons.get(NAV_ICONS[section.id]),
+      same ? section.navLabel : [el('span', { class: 'only-wide' }, section.navLabel), el('span', { class: 'only-compact' }, compactName)]);
+    const projects = section.id === 'featured' ? UPB.portfolio.select(config, section).slice(0, 6) : [];
+    if (!projects.length) return el('li', {}, row);
+    const list = el('ul', { id: 'nav-projects', class: 'nav__sub', hidden: true }, projects.map(function (project) {
+      return el('li', {}, el('a', { href: '#project-' + project.slug }, project.title));
+    }));
+    const expand = el('button', {
+      type: 'button', class: 'nav__expand', 'aria-expanded': 'false', 'aria-controls': 'nav-projects', 'aria-label': t.showProjects,
+      on: { click: function () { list.hidden = !list.hidden; expand.setAttribute('aria-expanded', String(!list.hidden)); } }
+    }, UPB.icons.get('chevron'));
+    return el('li', { class: 'has-sub' }, row, expand, list);
+  }
+
+  /* Pilih Tema Cepat: hanya mengubah tampilan untuk pengunjung ini. */
+  function themePicker(config, t) {
+    const active = UPB.theme.visitorTheme(config) || config.theme.id;
+    const buttons = UPB.config.THEMES.map(function (id) {
+      return el('button', {
+        type: 'button', class: 'quick-theme', 'aria-pressed': String(id === active), on: {
+          click: function () {
+            UPB.theme.chooseVisitorTheme(id);
+            UPB.theme.apply(config, id);
+            buttons.forEach(function (button) { button.setAttribute('aria-pressed', String(button === buttons[UPB.config.THEMES.indexOf(id)])); });
+          }
+        }
+      }, el('span', { class: 'quick-theme__art', 'data-art': id }), el('strong', {}, t.themeName + ' ' + THEME_LABELS[id][0]), el('span', {}, THEME_LABELS[id][1]));
+    });
+    return el('div', { class: 'quick-themes', role: 'group', 'aria-labelledby': 'quick-themes-title' },
+      el('p', { id: 'quick-themes-title', class: 'quick-themes__title' }, t.quickTheme),
+      el('div', { class: 'quick-themes__grid' }, buttons), el('p', { class: 'quick-themes__note' }, t.quickThemeNote));
+  }
 
   function renderHeader(config, items, t) {
     const identity = config.identity;
     const name = identity.brandName || identity.fullName;
 
     // Tombol ke dashboard, hanya bila diaktifkan di Layout.
-    const customize = config.layout.customizeButton && el('a', { class: 'button button--small nav__customize', href: 'customizer.html' }, UPB.icons.get('gear'), t.customize);
+    const customize = config.layout.customizeButton && el('a', { class: 'button button--small nav__customize', href: 'customizer.html' }, UPB.icons.get('gear'),
+      el('span', { class: 'only-wide' }, t.customize), el('span', { class: 'only-compact' }, t.customizeFull),
+      isNewHere() && el('span', { class: 'only-compact nav__badge' }, t.badgeNew));
     if (customize && inPreview) customize.addEventListener('click', function (event) { event.preventDefault(); });
     const hasNav = items.length > 0 || Boolean(customize);
 
     const nav = el('nav', { id: 'site-nav', class: 'nav', 'aria-label': t.mainNav },
-      el('ul', {}, items.map(function (section) {
-        return el('li', {}, el('a', { href: '#' + section.id }, section.navLabel));
-      }), customize && el('li', {}, customize)));
-    const toggle = el('button', { type: 'button', class: 'nav-toggle', 'aria-expanded': 'false', 'aria-controls': 'site-nav' }, t.menu);
+      el('ul', { class: 'nav__list' }, items.map(function (section) { return navItem(section, config, t); }),
+        customize && el('li', { class: 'nav__tool' }, customize)),
+      config.layout.themePicker && themePicker(config, t));
+    const toggle = el('button', { type: 'button', class: 'nav-toggle nav-toggle--icon', 'aria-expanded': 'false', 'aria-controls': 'site-nav', 'aria-label': t.menu }, UPB.icons.get('menu'));
+    // Logo persegi tidak memuat nama, jadi di layar kecil nama tampil di sampingnya.
+    const logo = UPB.media.resolve(config, identity.logo);
+    const square = logo && logo.width && logo.width / logo.height < 1.4;
 
     const header = el('header', { class: 'site-header' },
       el('div', { class: 'site-header__bar' },
         el('a', { class: 'brand', href: '#top' },
-          UPB.media.image(config, identity.logo, { alt: name, eager: true, class: 'brand__logo', fallback: function () { return [identity.monogram && el('span', { class: 'brand__mark', 'aria-hidden': 'true' }, identity.monogram), el('span', {}, name)]; } })),
+          UPB.media.image(config, identity.logo, { alt: name, eager: true, class: 'brand__logo', fallback: function () { return [identity.monogram && el('span', { class: 'brand__mark', 'aria-hidden': 'true' }, identity.monogram), el('span', {}, name)]; } }),
+          square && el('span', { class: 'only-compact', 'aria-hidden': 'true' }, name)),
         hasNav && toggle, hasNav && nav));
     return { header: header, nav: nav, toggle: toggle, hasNav: hasNav };
   }
@@ -53,7 +106,8 @@
       header.classList.toggle('is-open', open);
       document.documentElement.classList.toggle('nav-open', open);
       toggle.setAttribute('aria-expanded', String(open));
-      toggle.textContent = open ? t.close : t.menu;
+      toggle.setAttribute('aria-label', open ? t.close : t.menu);
+      toggle.replaceChildren(UPB.icons.get(open ? 'close' : 'menu'));
       // Konten di belakang menu tidak bisa dijangkau keyboard selama menu terbuka.
       document.querySelectorAll('main, .footer').forEach(function (node) { node.inert = open; });
       if (!open && returnFocus) toggle.focus();
@@ -112,11 +166,12 @@
     const ctx = {
       config: config, t: t,
       onAddProject: options && options.onAddProject,
+      onManageProjects: options && options.onManageProjects,
       navItems: shown.filter(function (section) { return section.showInNav && section.navLabel; }),
       isShown: function (id) { return shown.some(function (section) { return section.id === id; }); }
     };
 
-    UPB.theme.apply(config);
+    UPB.theme.apply(config, UPB.theme.visitorTheme(config));
     UPB.seo.apply(document, config);
 
     const parts = renderHeader(config, ctx.navItems, t);
@@ -192,7 +247,8 @@
       UPB.media.setLocal(data.blobs);
       render(data.config, {
         preview: true, detail: data.detail,
-        onAddProject: function (section) { window.parent.postMessage({ type: 'upb-add-project', section: section.id }, '*'); }
+        onAddProject: function (section) { window.parent.postMessage({ type: 'upb-add-project', section: section.id }, '*'); },
+        onManageProjects: function () { window.parent.postMessage({ type: 'upb-manage-projects' }, '*'); }
       });
       if (data.scrollTo) {
         const target = document.getElementById(data.scrollTo);

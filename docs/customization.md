@@ -37,6 +37,12 @@ Status di bagian atas menunjukkan keadaan Anda: *Belum disimpan*, *Draft tersimp
 
 Tombol bulan atau matahari di kanan atas mengganti dashboard antara mode gelap dan terang. Tampilan website tidak ikut berubah.
 
+## Tampilan di HP
+
+- **Website:** foto tampil di atas, menu dibuka lewat ikon garis tiga, dan kategori proyek bisa digeser ke samping. Nama menu bawaan (Home, Projects, dan seterusnya) otomatis tampil dalam Bahasa Indonesia di menu HP. Nama yang Anda ubah sendiri dipakai apa adanya.
+- **Pilih Tema Cepat** di menu HP hanya mengubah tampilan pengunjung itu, sampai tabnya ditutup. Matikan di **Layout → Navigasi** bila tidak diperlukan.
+- **Customizer:** geser tab ikon di atas untuk pindah panel, atau buka ikon garis tiga untuk semua menu. Ikon mata membuka Preview. Sakelar gelap atau terang ada di dalam menu.
+
 ## Mengelola proyek
 
 1. Klik **Add Project**, atau pilih langsung kategorinya.

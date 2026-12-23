@@ -216,6 +216,7 @@
     };
 
     out.layout.customizeButton = bool(layout.customizeButton, false);
+    out.layout.themePicker = bool(layout.themePicker, true);
 
     out.sections = normalizeSections(raw.sections, d.sections);
     out.projects = assignSlugs(list(raw.projects, 1000).map(normalizeProject).filter(function (p) { return p.title; }));

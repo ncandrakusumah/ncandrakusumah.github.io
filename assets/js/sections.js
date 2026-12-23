@@ -291,13 +291,15 @@
 
   function emptyState(section, ctx) {
     const key = RENDERERS[section.id] === projects ? 'projects' : section.id;
-    return el('div', { class: 'empty' },
+    const isProjects = key === 'projects';
+    return el('div', { class: isProjects ? 'empty empty--projects' : 'empty' },
+      isProjects && el('img', { class: 'empty__art', src: 'assets/icons/folder-plus.svg', alt: '', width: 128, height: 104 }),
       el('p', { class: 'empty__title' }, ctx.t.empty[key]),
-      el('p', { class: 'muted' }, ctx.t.hiddenNote),
+      el('p', { class: 'muted' }, isProjects ? ctx.t.noProjectsNote : ctx.t.hiddenNote),
       // Hanya ada di Preview dalam Customizer, tempat tombolnya bisa membuka formulir.
-      key === 'projects' && ctx.onAddProject && el('p', {}, el('button', {
-        type: 'button', class: 'button', on: { click: function () { ctx.onAddProject(section); } }
-      }, 'Add Your First Project')));
+      isProjects && ctx.onAddProject && el('p', { class: 'empty__actions' },
+        el('button', { type: 'button', class: 'button', on: { click: function () { ctx.onAddProject(section); } } }, UPB.icons.get('plus'), 'Tambah Proyek'),
+        el('button', { type: 'button', class: 'button button--quiet', on: { click: ctx.onManageProjects } }, UPB.icons.get('gear'), 'Kelola Proyek')));
   }
 
   function render(section, ctx) {

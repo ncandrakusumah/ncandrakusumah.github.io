@@ -59,6 +59,7 @@
     $('status').textContent = state[1];
     $('save').disabled = saving;
     $('cancel').disabled = !dirty || saving;
+    document.body.classList.toggle('is-dirty', dirty);
   }
 
   /* ---------- Preview ---------- */
@@ -94,6 +95,7 @@
       UPB.projectManager.add(ctx, section && section.categories && section.categories[0]);
       return;
     }
+    if (event.data.type === 'upb-manage-projects') { ctx.go('projects'); showPreview(false); return; }
     if (event.data.type !== 'upb-preview-ready') return;
     previewReady = true;
     $('preview-problem').hidden = true;
@@ -129,7 +131,8 @@
   function showPreview(open) {
     document.body.classList.toggle('show-preview', open);
     $('preview-toggle').setAttribute('aria-expanded', String(open));
-    $('preview-toggle').textContent = open ? 'Edit' : 'Preview';
+    // Di layar kecil hanya ikonnya yang terlihat; teksnya tetap dibaca pembaca layar.
+    $('preview-toggle').replaceChildren(F.icon(open ? 'edit' : 'eye'), el('span', {}, open ? 'Edit' : 'Preview'));
     if (open) fitPreview();
   }
   $('preview-toggle').addEventListener('click', function () { showPreview(!document.body.classList.contains('show-preview')); });
@@ -189,13 +192,28 @@
   });
   showMode();
   $('brand').prepend(UPB.icons.get('gear'));
+  $('topbar-name').prepend(UPB.icons.get('gear'));
+  $('back').append(F.icon('arrowBack'));
+  $('menu-toggle').append(F.icon('menu'));
+  // Di layar kecil sakelar gelap/terang pindah ke menu supaya bagian atas tetap lega.
+  const wideScreen = matchMedia('(min-width: 900px)');
+  function placeMode() {
+    if (wideScreen.matches) $('menu-toggle').before($('mode-toggle'));
+    else $('version').before($('mode-toggle'));
+  }
+  wideScreen.addEventListener('change', placeMode);
+  placeMode();
+  // Website memakai tanda ini untuk menghilangkan lencana Baru di menunya.
+  try { localStorage.setItem('upb:customizer-seen', '1'); } catch (error) { /* hanya hiasan */ }
   $('public-link').append(F.icon('external'));
   $('save').prepend(F.icon('save'));
   $('publish').prepend(F.icon('publish'));
   $('publish').addEventListener('click', function () { UPB.publish.run(ctx); });
 
   /* ---------- Navigasi ---------- */
+  const TABS = [['identity', 'Identitas'], ['theme', 'Tema'], ['layout', 'Layout'], ['sections', 'Section'], ['projects', 'Proyek'], ['social', 'Sosial'], ['contact', 'Kontak'], ['seo', 'SEO'], ['backup', 'Backup']];
   function renderMenu() {
+    $('tabs').replaceChildren.apply($('tabs'), TABS.map(function (tab) { return el('a', { href: '#' + tab[0] }, F.icon(tab[0]), tab[1]); }));
     $('menu').replaceChildren.apply($('menu'), UPB.panels.list.map(function (panel) {
       return el('li', {}, el('a', { href: '#' + panel.id }, F.icon(panel.id), panel.menu || panel.title));
     }));
@@ -240,10 +258,17 @@
     UPB.projectManager.removeUntouched(working, route.replace(/^project-/, ''));
     current = UPB.panels.find(route, working);
     updateStatus();
-    document.querySelectorAll('#menu a').forEach(function (link) {
-      if (link.hash === '#' + (current.parent || current.id)) link.setAttribute('aria-current', 'page');
+    const owner = current.parent || current.id;
+    document.querySelectorAll('#menu a, #tabs a').forEach(function (link) {
+      // Foto Profil tidak punya tab sendiri; ia bagian dari Identitas.
+      const here = link.hash === '#' + owner || (link.parentNode === $('tabs') && owner === 'photo' && link.hash === '#identity');
+      if (here) link.setAttribute('aria-current', 'page');
       else link.removeAttribute('aria-current');
     });
+    const tab = $('tabs').querySelector('[aria-current]');
+    $('tabs').scrollLeft = tab ? tab.offsetLeft - ($('tabs').clientWidth - tab.offsetWidth) / 2 : 0;
+    // Panah kembali: rincian ke daftarnya, panel ke Overview, Overview ke website.
+    $('back').setAttribute('href', current.parent ? '#' + current.parent : current.id === 'photo' ? '#identity' : current.id === 'overview' ? 'index.html' : '#overview');
     document.body.classList.toggle('is-overview', current.id === 'overview');
     document.title = current.title + ' – Customizer';
     renderPanel();

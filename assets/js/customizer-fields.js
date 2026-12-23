@@ -27,6 +27,7 @@
     publish: 'M12 16V4M7 9l5-5 5 5M4 15v5h16v-5',
     external: 'M14 4h6v6M20 4l-9 9M18 14v6H4V6h6', save: 'M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6',
     preview: 'M3 4h18v12H3zM12 16v4M8 20h8',
+    plus: 'M12 5v14M5 12h14', eye: 'M2 12c2.500-4.500 6-7 10-7s7.500 2.500 10 7c-2.500 4.500-6 7-10 7s-7.500-2.500-10-7zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z', edit: 'M4 20h4L20 8l-4-4L4 16zM14 6l4 4', camera: 'M4 7h4l2-3h4l2 3h4v13H4zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z', arrowBack: 'M20 12H5M11 5l-7 7 7 7',
     menu: 'M4 7h16M4 12h16M4 17h16', close: 'M6 6l12 12M18 6L6 18',
     up: 'M6 15l6-6 6 6', down: 'M6 9l6 6 6-6', back: 'M15 5l-7 7 7 7',
     drag: 'M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01',
@@ -177,6 +178,14 @@
     return node;
   }
 
+  /* Tombol kecil yang langsung membuka pemilih file, tanpa area seret. */
+  function fileButton(label, iconName, onFile, options) {
+    const o = options || {};
+    const input = el('input', { type: 'file', accept: '.jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp', class: 'sr-only', 'aria-label': label });
+    input.addEventListener('change', function () { const file = input.files[0]; input.value = ''; if (file) onFile(file); });
+    return el('label', { class: o.class || 'btn file-button', title: o.iconOnly ? label : null }, input, icon(iconName), !o.iconOnly && label);
+  }
+
   /*
    * Mengurutkan baris dengan mouse atau sentuhan (Pointer Events).
    * options: handle, rows (semua baris), index, min, max (batas urutan), onDrop(urutanBaru).
@@ -267,6 +276,6 @@
 
   UPB.fields = {
     icon: icon, button: button, text: text, toggle: toggle, select: select, range: range, cards: cards,
-    filePicker: filePicker, sortable: sortable, dialog: dialog, toast: toast, check: check
+    filePicker: filePicker, fileButton: fileButton, sortable: sortable, dialog: dialog, toast: toast, check: check
   };
 })(window.UPB);
