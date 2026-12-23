@@ -2,7 +2,7 @@
 window.UPB_SITE_DATA = {
   "schemaVersion": 1,
   "appVersion": "1.0.0",
-  "updatedAt": "2026-12-23T04:42:12.807Z",
+  "updatedAt": "2026-12-23T04:57:38.057Z",
   "identity": {
     "fullName": "Nurhayat Candra Kusumah",
     "nickname": "Candra",
@@ -30,8 +30,8 @@ window.UPB_SITE_DATA = {
     }
   },
   "contact": {
-    "email": "",
-    "phone": "",
+    "email": "candra.elhafidz@gmail.com",
+    "phone": "085221625627",
     "showEmail": true,
     "showPhone": false,
     "ctaLabel": "",
@@ -489,9 +489,9 @@ window.UPB_SITE_DATA = {
     }
   ],
   "seo": {
-    "title": "N. Candra Kusumah – Educator, Creative Designer & Digital Innovator",
+    "title": "N Candra Kusumah – Educator, Creative Designer & Digital Innovator",
     "description": "Portofolio N. Candra Kusumah, S.ST., M.Kom.: pendidikan, desain, produk digital CanVerse, dan karya 3D.",
-    "siteUrl": "",
+    "siteUrl": "https://ncandrakusumah.github.io/",
     "ogImage": {
       "mediaId": null
     },
