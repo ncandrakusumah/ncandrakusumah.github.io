@@ -96,21 +96,28 @@
 [data-theme="executive"] .section--contact .button { background: var(--on-field); }
 [data-theme="executive"] .section { border-top: 0; }
 
-/* Dua bidang cahaya oranye mengapit potret. Warnanya mengikuti warna utama pilihan pengguna. */
-[data-theme="executive"] .hero::before, [data-theme="executive"] .hero::after { content: ""; position: absolute; z-index: -1; inset: 0; pointer-events: none; mask-image: linear-gradient(to top, transparent, #000 120px); }
+/*
+ * Cahaya oranye di belakang potret. Bentuk berkasnya ada di masker SVG, sedangkan warnanya diambil dari
+ * warna utama, sehingga ikut berubah saat pemilik mengganti warna.
+ */
+[data-theme="executive"] .hero::before, [data-theme="executive"] .hero::after { content: ""; position: absolute; z-index: -1; inset: 0; pointer-events: none; }
 [data-theme="executive"] .hero::before {
-  background: linear-gradient(200deg, color-mix(in srgb, var(--primary) 62%, #7A2E00) 10%, var(--primary) 48%, color-mix(in srgb, var(--primary) 38%, var(--bg)) 86%);
-  clip-path: polygon(100% 0, 100% 100%, 72% 100%);
+  background: linear-gradient(200deg, color-mix(in srgb, var(--primary) 70%, #7A2E00) 6%, var(--primary) 42%, color-mix(in srgb, var(--primary) 70%, #7A2E00) 88%);
+  mask: linear-gradient(to top, transparent, #000 130px), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 700' preserveAspectRatio='none'%3E%3Cpath d='M1440 0v700h-400z'/%3E%3Cpath d='M1320 0h70L960 700h-90z' opacity='.34'/%3E%3Cpath d='M1262 0h16L846 700h-20z' opacity='.75'/%3E%3Cpath d='M1130 0h5L690 700h-6z' opacity='.5'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+  mask-composite: intersect;
 }
 [data-theme="executive"] .hero::after {
-  background: radial-gradient(38% 46% at 58% 88%, color-mix(in srgb, var(--primary) 50%, transparent), transparent 72%), radial-gradient(16% 50% at 0% 78%, color-mix(in srgb, var(--primary) 34%, transparent), transparent 80%);
+  mask-image: linear-gradient(to top, transparent, #000 120px);
+  background: radial-gradient(38% 46% at 58% 88%, color-mix(in srgb, var(--primary) 46%, transparent), transparent 72%), radial-gradient(16% 50% at 0% 78%, color-mix(in srgb, var(--primary) 30%, transparent), transparent 80%);
 }
 [data-theme="executive"][data-layout-hero="background"] .hero::before { content: none; }
-[data-theme="executive"][data-layout-hero="centered"] .hero::before { clip-path: polygon(100% 45%, 100% 100%, 0 100%); }
-[data-theme="executive"][data-layout-hero="editorial"] .hero::before { clip-path: polygon(0 38%, 30% 100%, 0 100%); }
+[data-theme="executive"][data-layout-hero="centered"] .hero::before { mask: linear-gradient(to top, transparent, #000 120px); clip-path: polygon(100% 45%, 100% 100%, 0 100%); }
+[data-theme="executive"][data-layout-hero="editorial"] .hero::before { mask: linear-gradient(to top, transparent, #000 120px); clip-path: polygon(0 38%, 30% 100%, 0 100%); }
+/* Cahaya tepi supaya jas gelap tetap terpisah dari latar gelap. */
+[data-theme="executive"] .hero .portrait--cutout img { filter: drop-shadow(2px -1px 1px color-mix(in srgb, var(--primary) 46%, transparent)) drop-shadow(8px 0 22px color-mix(in srgb, var(--primary) 42%, transparent)) drop-shadow(-3px 0 10px rgb(96 150 235 / 0.34)); }
 [data-theme="executive"] .hero .portrait:not(.portrait--cutout) { border-radius: var(--radius) var(--radius) 0 0; }
 @media (max-width: 959px) {
-  [data-theme="executive"][data-layout-hero="split"] .hero::before { clip-path: polygon(100% 48%, 100% 100%, 22% 100%); }
+  [data-theme="executive"][data-layout-hero="split"] .hero::before { mask: linear-gradient(to top, transparent, #000 120px); clip-path: polygon(100% 48%, 100% 100%, 22% 100%); }
 }
 @media (min-width: 960px) {
   [data-theme="executive"][data-layout-hero="split"] .portrait { width: min(100%, 560px); }

@@ -6,24 +6,33 @@
   .site-header__bar { gap: 16px; height: 64px; }
 
   /* ---------- Hero Split: foto di atas, teks menimpa bagian bawahnya ---------- */
-  [data-layout-hero="split"] .hero { --photo-height: clamp(270px, 82vw, 400px); }
+  [data-layout-hero="split"] .hero { --photo-height: clamp(320px, 104vw, 480px); }
   [data-layout-hero="split"] .hero__visual { order: -1; justify-content: center; padding: 14px 0 0; }
-  [data-layout-hero="split"] .hero__visual:has(.portrait--cutout) { height: var(--photo-height); justify-content: flex-end; overflow: clip; overflow-clip-margin: 40px; }
-  [data-layout-hero="split"] .portrait--cutout { width: min(78%, 330px) !important; height: 100%; aspect-ratio: auto !important; overflow: hidden; mask-image: linear-gradient(to top, transparent 8px, #000 96px); }
+  [data-layout-hero="split"] .hero__visual:has(.portrait--cutout) { height: var(--photo-height); justify-content: flex-end; margin-right: calc(-1 * var(--gutter)); }
+  [data-layout-hero="split"] .portrait--cutout { width: min(92%, 420px) !important; height: 100%; aspect-ratio: auto !important; overflow: hidden; mask-image: linear-gradient(to top, transparent 20px, #000 150px); }
   [data-layout-hero="split"] .portrait--cutout img { object-fit: cover; object-position: 50% 0 !important; }
   [data-layout-hero="split"] .portrait:not(.portrait--cutout) { margin-bottom: 0 !important; border-radius: var(--radius) !important; }
   [data-layout-hero="split"] .hero__text { position: relative; padding-block: 24px 28px; }
   [data-layout-hero="split"] .hero__visual:has(.portrait--cutout) ~ .hero__text,
-  [data-layout-hero="split"] .hero:has(.portrait--cutout) .hero__text { margin-top: -46px; padding-top: 0; }
+  [data-layout-hero="split"] .hero:has(.portrait--cutout) .hero__text { margin-top: -84px; padding-top: 0; }
   [data-layout-hero="split"] .hero__background { height: calc(var(--photo-height) + 30px); bottom: auto; }
-  [data-layout-hero="split"] .hero__background img { object-position: 38% 0; }
-  [data-layout-hero="split"] .hero__background::after { background: linear-gradient(to top, var(--bg), transparent 62%), color-mix(in srgb, var(--bg) calc(var(--overlay, 60%) - 38%), transparent); }
-  [data-theme="executive"][data-layout-hero="split"] .hero::before { bottom: auto; height: calc(var(--photo-height) + 30px); clip-path: polygon(100% 30%, 100% 100%, 34% 100%); mask-image: linear-gradient(to top, transparent, #000 150px); }
-  [data-theme="executive"][data-layout-hero="split"] .hero::after { bottom: auto; height: calc(var(--photo-height) + 30px); background: radial-gradient(50% 40% at 34% 88%, color-mix(in srgb, var(--primary) 34%, transparent), transparent 75%); }
+  [data-layout-hero="split"] .hero__background img { object-position: 34% 0; }
+  [data-layout-hero="split"] .hero__background::after { background: linear-gradient(to top, var(--bg) 6%, transparent 58%), color-mix(in srgb, var(--bg) calc(var(--overlay, 60%) - 42%), transparent); }
+  /* Tiga berkas cahaya miring: dua melintas di belakang bahu, satu garis tipis di sisi kiri. */
+  [data-theme="executive"][data-layout-hero="split"] .hero::before {
+    bottom: auto; height: calc(var(--photo-height) + 30px); clip-path: none;
+    mask: linear-gradient(to top, transparent 24px, #000 190px), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 390 436' preserveAspectRatio='none'%3E%3Cpath d='M390 60v376H150z'/%3E%3Cpath d='M390 0v34L128 436H84L362 0z' opacity='.42'/%3E%3Cpath d='M338 0h7L68 436h-9z' opacity='.85'/%3E%3Cpath d='M176 0h2L0 276v-4z' opacity='.6'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+    mask-composite: intersect;
+  }
+  [data-theme="executive"][data-layout-hero="split"] .hero::after {
+    bottom: auto; height: calc(var(--photo-height) + 30px); mask-image: linear-gradient(to top, transparent, #000 130px);
+    background: radial-gradient(46% 34% at 22% 80%, color-mix(in srgb, var(--primary) 40%, transparent), transparent 76%), radial-gradient(44% 40% at 62% 34%, color-mix(in srgb, var(--primary) 26%, transparent), transparent 78%);
+  }
 
   /* Tema B: header mengambang lebih pendek, dan label tetap terbaca di atas lingkaran warna. */
   [data-theme="creative"] .site-header__bar { height: 60px; padding-inline: 20px 7px; }
   [data-theme="creative"] .is-compact .nav-toggle { min-width: 46px; min-height: 46px; margin-right: 0; border-radius: 50%; }
+  [data-theme="creative"][data-layout-hero="split"] .hero__visual:has(.portrait--cutout)::before { width: min(100%, 440px); height: calc(100% - 92px); bottom: 78px; aspect-ratio: auto; }
   [data-theme="creative"] .hero__badge { background: color-mix(in srgb, var(--bg) 88%, var(--accent)); }
 
   .hero__badge { margin-bottom: 14px; padding: 6px 14px; font-size: clamp(0.6875rem, 3.1vw, 0.8125rem); }
