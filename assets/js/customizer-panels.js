@@ -413,6 +413,33 @@
   }
 
   /* ---------- 6. Kelola Section ---------- */
+  /* ---------- Animasi ---------- */
+  function motion(ctx) {
+    const m = ctx.config.motion;
+    const ch = function () { ctx.changed('hero'); };
+    const parts = [
+      ['heroFloat', 'Foto Hero bergerak', 'Foto terasa hidup tanpa berubah bentuk. Gayanya dipilih di atas.', 'hero'],
+      ['background', 'Efek latar', 'Cahaya bergerak, kilau, dan partikel di Hero, serta cahaya halus di Footer. Tema C tetap bersih tanpa efek ini.', 'hero'],
+      ['reveal', 'Muncul saat digulir', 'Bagian dan kartu muncul bertahap ketika masuk layar.', 'featured'],
+      ['cardHover', 'Efek kartu', 'Kartu terangkat dan menyala saat disorot mouse, dan memberi respons saat disentuh.', 'featured']
+    ];
+    return [
+      group('Animasi website', [
+        F.toggle(bind(m, 'enabled'), { label: 'Animasi', help: 'Matikan untuk menghentikan semua gerakan, termasuk di dashboard ini.' }, function () { ch(); ctx.refresh('.field--toggle input'); }),
+        F.cards(bind(m, 'intensity'), { label: 'Intensitas', class: 'choices--three', choices: [
+          { value: 'low', label: 'Rendah', help: 'Hampir tidak terasa' }, { value: 'medium', label: 'Sedang', help: 'Disarankan' }, { value: 'high', label: 'Tinggi', help: 'Paling hidup' }
+        ] }, ch),
+        F.cards(bind(m, 'heroStyle'), { label: 'Gaya gerak foto Hero', class: 'choices--three', choices: [
+          { value: 'cinematic', label: 'Sinematik', help: 'Mengambang, zoom, dan condong tipis' }, { value: 'float', label: 'Mengambang', help: 'Naik turun saja' }, { value: 'zoom', label: 'Zoom', help: 'Mendekat dan menjauh' }
+        ] }, ch)
+      ], 'Di HP, intensitas Tinggi otomatis diturunkan ke Sedang supaya gulir tetap lancar. Pengunjung yang mematikan animasi di perangkatnya selalu melihat halaman diam.'),
+      el('fieldset', { class: 'motion-parts', disabled: !m.enabled }, el('legend', { class: 'sr-only' }, 'Bagian animasi'),
+        group('Bagian yang bergerak', parts.map(function (part) {
+          return F.toggle(bind(m, part[0]), { label: part[1], help: part[2] }, function () { ctx.changed(part[3]); });
+        })))
+    ];
+  }
+
   function sectionName(section) {
     if (section.id === 'hero') return 'Hero';
     if (section.id === 'footer') return 'Footer';
@@ -669,6 +696,7 @@
     { id: 'theme', title: 'Tema & Warna', intro: 'Gaya visual dan warna website.', target: 'hero', render: theme, resetLabel: 'Reset Theme', resetText: 'Warna asli tema yang sedang dipakai dikembalikan. Pilihan tema tidak berubah.',
       reset: function (c) { c.theme = UPB.theme.reset(c).theme; } },
     { id: 'layout', title: 'Layout', intro: 'Susunan setiap bagian website.', target: 'hero', render: layout, reset: function (c, d) { c.layout = d.layout; } },
+    { id: 'motion', title: 'Animasi', intro: 'Gerakan dan cahaya di website.', target: 'hero', render: motion, reset: function (c, d) { c.motion = d.motion; } },
     { id: 'sections', title: 'Kelola Section', intro: 'Aktifkan, urutkan, dan isi bagian website.', render: sections, resetText: 'Urutan, judul, dan status bagian kembali ke awal. Isi seperti pengalaman dan layanan tetap disimpan.',
       reset: function (c, d) {
         const items = {};

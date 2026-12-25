@@ -17,6 +17,7 @@
     photo: 'M4 7h4l2-3h4l2 3h4v13H4zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',
     theme: 'M12 3a9 9 0 1 0 0 18c2 0 2-1.500 1.500-2.500S14 16 15.500 16H18c2 0 3-1.500 3-4 0-5-4-9-9-9zM8 11h.01M12 8h.01M16 11h.01',
     layout: 'M4 4h16v16H4zM4 9h16M10 9v11',
+    motion: 'M3 8h9M2 12h6M3 16h9M14 5l7 7-7 7',
     sections: 'M4 5h16v4H4zM4 11h16v4H4zM4 17h16v3H4z',
     projects: 'M4 8h16v11H4zM9 8V5h6v3M4 13h16',
     social: 'M7 12a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0zM21 6a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0zM21 18a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0zM7 11l9-4M7 13l9 4',
@@ -270,7 +271,10 @@
       button('Tutup notifikasi', function () { node.remove(); }, { icon: 'close', iconOnly: true, kind: 'bare' }));
     region.replaceChildren(node);
     // Pesan kesalahan tetap tampil sampai ditutup atau diganti.
-    if (kind !== 'error') setTimeout(function () { node.remove(); }, 4000);
+    if (kind !== 'error') {
+      setTimeout(function () { node.classList.add('is-leaving'); }, 3800);
+      setTimeout(function () { node.remove(); }, 4000);
+    }
     else document.getElementById('toasts').replaceChildren();
   }
 

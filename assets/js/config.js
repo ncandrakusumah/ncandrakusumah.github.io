@@ -32,6 +32,9 @@ window.UPB = window.UPB || {};
     footer: ['columns', 'simple']
   };
 
+  const INTENSITIES = ['low', 'medium', 'high'];
+  const HERO_STYLES = ['cinematic', 'float', 'zoom'];
+
   /*
    * Urutan di sini adalah urutan awal bagian website.
    * lock       : posisi terkunci (hero di atas, footer di bawah)
@@ -100,6 +103,7 @@ window.UPB = window.UPB || {};
         }
       },
       layout: layout,
+      motion: { enabled: true, intensity: 'medium', reveal: true, heroFloat: true, heroStyle: 'cinematic', background: true, cardHover: true },
       sections: SECTIONS.map(function (def) {
         const section = {
           id: def.id,
@@ -125,7 +129,7 @@ window.UPB = window.UPB || {};
     VERSION: '1.0.0',
     SCHEMA_VERSION: 1,
     CATEGORIES: CATEGORIES,
-    LAYOUTS: LAYOUTS,
+    LAYOUTS: LAYOUTS, INTENSITIES: INTENSITIES, HERO_STYLES: HERO_STYLES,
     SECTIONS: SECTIONS,
     THEMES: ['executive', 'creative', 'minimal'],
     STATUSES: ['completed', 'in-progress', 'planned', 'archived'],

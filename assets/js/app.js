@@ -22,6 +22,12 @@
   };
   const THEME_LABELS = { executive: ['A', 'Dark Premium'], creative: ['B', 'Creative'], minimal: ['C', 'Minimal'] };
 
+  /* Website tetap berjalan bila modul animasi tidak termuat. */
+  function smooth(update, kind) {
+    if (UPB.motion) UPB.motion.transition(update, kind);
+    else update();
+  }
+
   /* Satu baris menu. Di layar kecil: ikon, nama Indonesia, dan daftar proyek yang bisa dibuka. */
   function navItem(section, config, t) {
     const compactName = t.navNames[section.navLabel] || section.navLabel;
@@ -48,7 +54,7 @@
         type: 'button', class: 'quick-theme', 'aria-pressed': String(id === active), on: {
           click: function () {
             UPB.theme.chooseVisitorTheme(id);
-            UPB.theme.apply(config, id);
+            smooth(function () { UPB.theme.apply(config, id); }, 'theme');
             buttons.forEach(function (button) { button.setAttribute('aria-pressed', String(button === buttons[UPB.config.THEMES.indexOf(id)])); });
           }
         }
@@ -187,6 +193,8 @@
     if (footer) app.appendChild(UPB.sections.render(footer, ctx));
     setupNavigation(parts, t, config.layout.nav === 'minimal');
 
+    if (UPB.motion) UPB.motion.mount(config.motion);
+
     current = { config: config, preview: preview, forced: (options && options.detail) || '' };
     syncDetail(false);
 
@@ -226,10 +234,35 @@
     });
     document.title = project.title + ' – ' + (config.identity.brandName || config.identity.fullName);
   }
+  /* Gambar di kartu yang dibuka berpindah menjadi sampul halaman detail, dan kembali saat ditutup. */
+  function moveToDetail() {
+    const opening = /^#project-/.test(location.hash);
+    if (!opening && !document.querySelector('dialog.detail')) { syncDetail(true); return; }
+    const slug = opening ? location.hash : '#project-' + shownSlug;
+    if (opening) shownSlug = location.hash.slice(9);
+    const card = Array.from(document.querySelectorAll('.project__title a')).map(function (a) {
+      return a.getAttribute('href') === slug ? a.closest('.project').querySelector('.project__media img') : null;
+    }).find(function (img) {
+      const box = img && img.getBoundingClientRect();
+      return box && box.bottom > 0 && box.top < innerHeight;
+    });
+    const cover = function () { return document.querySelector('dialog.detail .detail__cover img'); };
+    const name = function (node, on) { if (node) node.style.viewTransitionName = on ? 'upb-cover' : ''; };
+    if (card) name(opening ? card : cover(), true);
+    smooth(function () {
+      if (card) name(opening ? card : cover(), false);
+      syncDetail(true);
+      if (card) name(opening ? cover() : card, true);
+      // Nama dilepas lagi supaya transisi berikutnya, misalnya ganti tema, tidak ikut memindahkannya.
+      setTimeout(function () { name(card, false); name(cover(), false); }, 600);
+    }, 'detail');
+  }
+  let shownSlug = '';
+
   window.addEventListener('hashchange', function () {
     if (!current) return;
     if (!/^#project-/.test(location.hash)) UPB.seo.apply(document, current.config);
-    syncDetail(true);
+    moveToDetail();
   });
 
   /*
@@ -245,6 +278,15 @@
       if (data.type === 'upb-preview-hello') { window.parent.postMessage({ type: 'upb-preview-ready' }, '*'); return; }
       if (data.type !== 'upb-preview') return;
       UPB.media.setLocal(data.blobs);
+      const show = function () { draw(data); };
+      // Hanya pergantian tema dan layout yang dibuat halus; ketikan biasa harus langsung terlihat.
+      const look = JSON.stringify([data.config.theme && data.config.theme.id, data.config.layout]);
+      if (lastLook && look !== lastLook) smooth(show, 'theme');
+      else show();
+      lastLook = look;
+    });
+    let lastLook = '';
+    function draw(data) {
       render(data.config, {
         preview: true, detail: data.detail,
         onAddProject: function (section) { window.parent.postMessage({ type: 'upb-add-project', section: section.id }, '*'); },
@@ -255,7 +297,7 @@
         if (data.scrollTo === 'hero') window.scrollTo({ top: 0, behavior: 'instant' });
         else if (target) target.scrollIntoView({ behavior: 'instant' });
       }
-    });
+    }
     window.parent.postMessage({ type: 'upb-preview-ready' }, '*');
   }
 

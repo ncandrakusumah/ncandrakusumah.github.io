@@ -9,7 +9,7 @@
   [data-layout-hero="split"] .hero { --photo-height: clamp(320px, 104vw, 480px); }
   [data-layout-hero="split"] .hero__visual { order: -1; justify-content: center; padding: 14px 0 0; }
   [data-layout-hero="split"] .hero__visual:has(.portrait--cutout) { height: var(--photo-height); justify-content: flex-end; margin-right: calc(-1 * var(--gutter)); }
-  [data-layout-hero="split"] .portrait--cutout { width: min(92%, 420px) !important; height: 100%; aspect-ratio: auto !important; overflow: hidden; mask-image: linear-gradient(to top, transparent 20px, #000 150px); }
+  [data-layout-hero="split"] .portrait--cutout { width: min(92%, 420px) !important; height: calc(100% + 44px); margin-top: -44px; padding-top: 44px; /* ruang untuk pendar di atas kepala */ aspect-ratio: auto !important; overflow: hidden; mask-image: linear-gradient(to top, transparent 20px, #000 150px); }
   [data-layout-hero="split"] .portrait--cutout img { object-fit: cover; object-position: 50% 0 !important; }
   [data-layout-hero="split"] .portrait:not(.portrait--cutout) { margin-bottom: 0 !important; border-radius: var(--radius) !important; }
   [data-layout-hero="split"] .hero__text { position: relative; padding-block: 24px 28px; }

@@ -109,6 +109,7 @@
       on: { click: function () { expand.setAttribute('aria-expanded', String(chipRow.classList.toggle('is-expanded'))); } }
     }, UPB.icons.get('filter'));
 
+    let started = false;
     function show() {
       const found = projects.filter(function (project) { return matches(project, view.query, view.category); });
       chips.forEach(function (chip) { chip.setAttribute('aria-pressed', String(chip.dataset.category === view.category)); });
@@ -118,6 +119,8 @@
         el('button', {
           type: 'button', class: 'button', on: { click: function () { view.category = view.query = search.value = ''; show(); search.focus(); } }
         }, t.clearFilter)));
+      if (started && UPB.motion) UPB.motion.enter(results);
+      started = true;
     }
     search.addEventListener('input', function () { view.query = search.value; show(); });
     show();

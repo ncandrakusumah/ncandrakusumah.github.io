@@ -60,6 +60,8 @@
     $('save').disabled = saving;
     $('cancel').disabled = !dirty || saving;
     document.body.classList.toggle('is-dirty', dirty);
+    // Dashboard ikut diam bila animasi website dimatikan.
+    document.documentElement.classList.toggle('no-motion', !working.motion.enabled);
   }
 
   /* ---------- Preview ---------- */
@@ -211,7 +213,7 @@
   $('publish').addEventListener('click', function () { UPB.publish.run(ctx); });
 
   /* ---------- Navigasi ---------- */
-  const TABS = [['identity', 'Identitas'], ['theme', 'Tema'], ['layout', 'Layout'], ['sections', 'Section'], ['projects', 'Proyek'], ['social', 'Sosial'], ['contact', 'Kontak'], ['seo', 'SEO'], ['backup', 'Backup']];
+  const TABS = [['identity', 'Identitas'], ['theme', 'Tema'], ['layout', 'Layout'], ['motion', 'Animasi'], ['sections', 'Section'], ['projects', 'Proyek'], ['social', 'Sosial'], ['contact', 'Kontak'], ['seo', 'SEO'], ['backup', 'Backup']];
   function renderMenu() {
     $('tabs').replaceChildren.apply($('tabs'), TABS.map(function (tab) { return el('a', { href: '#' + tab[0] }, F.icon(tab[0]), tab[1]); }));
     $('menu').replaceChildren.apply($('menu'), UPB.panels.list.map(function (panel) {
@@ -272,6 +274,11 @@
     document.body.classList.toggle('is-overview', current.id === 'overview');
     document.title = current.title + ' – Customizer';
     renderPanel();
+    // Animasi masuk hanya saat berpindah menu, bukan saat panel digambar ulang karena diedit.
+    const body = $('panel-body');
+    body.classList.remove('is-entering');
+    void body.offsetWidth;
+    body.classList.add('is-entering');
     if (!keepAlert) $('alerts').replaceChildren();
     keepAlert = false;
     $('editor').scrollTop = 0;

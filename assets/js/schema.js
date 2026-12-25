@@ -218,6 +218,11 @@
     out.layout.customizeButton = bool(layout.customizeButton, false);
     out.layout.themePicker = bool(layout.themePicker, true);
 
+    const motion = obj(raw.motion);
+    ['enabled', 'reveal', 'heroFloat', 'background', 'cardHover'].forEach(function (key) { out.motion[key] = bool(motion[key], true); });
+    out.motion.intensity = pick(motion.intensity, C.INTENSITIES, 'medium');
+    out.motion.heroStyle = pick(motion.heroStyle, C.HERO_STYLES);
+
     out.sections = normalizeSections(raw.sections, d.sections);
     out.projects = assignSlugs(list(raw.projects, 1000).map(normalizeProject).filter(function (p) { return p.title; }));
     out.seo = {

@@ -76,3 +76,16 @@ File backup tidak dikunci. Simpan di tempat yang hanya bisa Anda buka.
 ## Privasi
 
 Semua yang Anda isi ikut masuk ke file website saat Publikasikan atau Export, termasuk proyek yang disembunyikan dan nomor telepon yang tidak ditampilkan. Jangan menyimpan kata sandi, data pribadi yang rahasia, atau pekerjaan yang belum boleh diketahui orang lain.
+
+## Animasi
+
+Buka **Customizer → Animasi**.
+
+- **Animasi** menghentikan semua gerakan sekaligus, termasuk di dashboard.
+- **Intensitas**: Rendah, Sedang (bawaan), atau Tinggi. Di HP, Tinggi otomatis menjadi Sedang.
+- **Gaya gerak foto Hero**: Sinematik (bawaan), Mengambang, atau Zoom.
+- **Foto Hero bergerak**, **Efek latar**, **Muncul saat digulir**, dan **Efek kartu** bisa dimatikan satu per satu.
+
+Pengunjung yang memilih "kurangi gerakan" di perangkatnya selalu melihat halaman diam. Tema C sengaja tanpa cahaya dan partikel.
+
+Untuk pengembang: gerakannya ada di `assets/css/motion.css`, pengaturan waktunya di `assets/js/motion.js`.
