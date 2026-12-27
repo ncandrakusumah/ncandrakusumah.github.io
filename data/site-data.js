@@ -1039,7 +1039,7 @@ window.UPB_SITE_DATA = {
       ],
       "status": "completed",
       "links": {
-        "website": "https://ncandrakusumah.github.io/",
+        "website": "https://ncandrakusumah.canverse.my.id/",
         "demo": "",
         "github": "https://github.com/ncandrakusumah/ncandrakusumah.github.io",
         "video": ""
@@ -1053,7 +1053,7 @@ window.UPB_SITE_DATA = {
   "seo": {
     "title": "CanVerse - NCandraKusumah",
     "description": "Portofolio N. Candra Kusumah, S.ST., M.Kom., guru DKV SMKN 1 Garut: media pembelajaran interaktif, virtual tour 360°, aplikasi sekolah, dan CanVerse.",
-    "siteUrl": "https://ncandrakusumah.github.io/",
+    "siteUrl": "https://ncandrakusumah.canverse.my.id/",
     "ogImage": {
       "mediaId": "m_ofzk9bgnf4z6zrqv"
     },
