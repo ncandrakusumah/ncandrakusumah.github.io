@@ -14,10 +14,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 /* Header */
 .atas{position:sticky;top:0;z-index:10;background:#04112EF2;border-bottom:1px solid var(--garis)}
 .atas-isi{display:flex;align-items:center;gap:16px;min-height:72px}
-.logo{display:flex;align-items:center;gap:12px;text-decoration:none;margin-right:auto}
-.logo-c{width:48px;height:48px;color:var(--oranye);flex:none}
-.logo b{display:block;font-size:30px;line-height:1;font-weight:800;letter-spacing:-.02em}.logo i{font-style:normal;color:var(--oranye)}
-.logo small{display:block;margin-top:5px;font-size:12px;line-height:1.2;white-space:nowrap}
+.logo{display:block;margin-right:auto;flex:none}.logo img{width:auto;height:56px}
 nav{display:flex;align-items:center;gap:clamp(2px,.8vw,16px);margin-inline:auto}
 nav a,nav button{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;font-weight:600;text-decoration:none;white-space:nowrap}
 nav>a:hover,.grup>button:hover{color:var(--emas)}
@@ -57,7 +54,7 @@ h1 span{display:block;color:var(--emas)}
 .kartu>img{width:100%;aspect-ratio:3.5;height:auto;object-fit:cover;-webkit-mask-image:linear-gradient(#000 62%,#0000);mask-image:linear-gradient(#000 62%,#0000)}
 .kartu-isi{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:end;flex:1;padding:0 18px 18px;margin-top:-6px}
 .kartu-isi>div{align-self:start}
-.kartu-ikon{align-self:start;display:grid;place-items:center;width:48px;height:48px;border-radius:13px;background:var(--ikon);font-size:24px}.kartu-ikon .logo-c{width:32px;height:32px;color:#fff}
+.kartu-ikon{align-self:start;display:grid;place-items:center;width:48px;height:48px;border-radius:13px;background:var(--ikon);font-size:24px}.kartu-ikon.emblem{background:none}.emblem img{width:52px;height:52px;max-width:none}
 h3{text-wrap:balance;font-size:21px;line-height:1.15;font-weight:700}h3 a{text-decoration:none}h3 a::after{content:"";position:absolute;inset:0}
 .kartu p{margin-top:6px;font-size:14px;line-height:1.4;color:#E3EAFB}
 .kartu-panah{display:grid;place-items:center;width:38px;height:38px;border:2px solid var(--w);border-radius:50%;color:var(--w)}
@@ -114,7 +111,7 @@ dialog>img{width:100%;height:auto}
   .ringkas{max-width:none;margin-top:16px}
 }
 @media(max-width:640px){
-  .logo-c{width:40px;height:40px}.logo b{font-size:25px}.logo small{font-size:10px}.logo{gap:9px}.atas-isi{gap:8px}
+  .logo img{height:48px}.atas-isi{gap:8px}
   .hubungi{display:none}
   .aksi .tombol{flex:1 1 100%}
   .kartu-baris{grid-template-columns:1fr}
