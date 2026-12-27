@@ -23,7 +23,7 @@
   });
   bukaMenu.addEventListener('click', function () { setMenu(!atas.classList.contains('menu-buka')); });
   document.addEventListener('click', function (e) {
-    if (e.target.closest('nav a')) setMenu(false);
+    if (e.target.closest('#menu a')) setMenu(false);
     else if (!e.target.closest('.atas')) setMenu(false);
   });
   document.addEventListener('keydown', function (e) {
@@ -100,4 +100,94 @@
     cari.showModal();
     q.focus();
   });
+
+  /* ---------- Menu bawah: tandai bagian yang sedang dilihat ---------- */
+  const bawah = semua('.bawah a[href^="#"]');
+  const bagian = ['utama', 'produk', 'founder'].map(function (id) { return document.getElementById(id); });
+  let antre = false;
+  function tandai() {
+    antre = false;
+    const batas = innerHeight * 0.45;
+    let kini = 'utama';
+    bagian.slice(1).forEach(function (b) { if (b.getBoundingClientRect().top < batas) kini = b.id; });
+    bawah.forEach(function (a) { a.classList.toggle('aktif', a.hash === '#' + kini); });
+  }
+  addEventListener('scroll', function () { if (!antre) { antre = true; requestAnimationFrame(tandai); } }, { passive: true });
+  tandai();
+
+  /* ---------- Animasi saat digulir ---------- */
+  const tenang = matchMedia('(prefers-reduced-motion: reduce)');
+  function hitung(b) {
+    const akhir = Number(b.dataset.angka);
+    const ekor = b.textContent.replace(/^\d+/, '');
+    const mulai = performance.now();
+    (function langkah(t) {
+      const p = Math.min(1, Math.max(0, t - mulai) / 1400);
+      b.textContent = Math.round(akhir * (1 - Math.pow(1 - p, 3))) + ekor;
+      if (p < 1) requestAnimationFrame(langkah);
+    })(mulai);
+  }
+  if (!tenang.matches && 'IntersectionObserver' in window) {
+    const pantau = new IntersectionObserver(function (entri) {
+      entri.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        pantau.unobserve(e.target);
+        e.target.classList.add('tampil');
+        const angka = e.target.querySelector('[data-angka]');
+        if (angka) hitung(angka);
+        // Setelah selesai, kelas dilepas supaya efek hover kembali normal.
+        setTimeout(function () { e.target.classList.remove('anim', 'tampil'); e.target.style.removeProperty('--tunda'); }, 2600);
+      });
+    }, { threshold: 0.12 });
+    semua('.judul-baris, .kartu, .founder-foto, .founder-teks > *, .angka > .judul, .angka li, .ajakan').forEach(function (el) {
+      const urut = Array.from(el.parentElement.children).indexOf(el);
+      el.style.setProperty('--tunda', (el.matches('.kartu, .angka li, .founder-teks > *') ? urut * 0.09 : 0) + 's');
+      el.classList.add('anim');
+      pantau.observe(el);
+    });
+  }
+
+  /* ---------- Bintang di pembuka: berhenti saat tidak terlihat ---------- */
+  const kanvas = document.querySelector('.bintang');
+  const g = kanvas.getContext('2d');
+  let titik = [];
+  let lebar = 0;
+  let tinggi = 0;
+  let terlihat = true;
+  let jalan = 0;
+  function ukur() {
+    const d = Math.min(devicePixelRatio || 1, 2);
+    lebar = kanvas.clientWidth;
+    tinggi = kanvas.clientHeight;
+    kanvas.width = lebar * d;
+    kanvas.height = tinggi * d;
+    g.setTransform(d, 0, 0, d, 0, 0);
+    titik = Array.from({ length: Math.min(70, Math.round(lebar / 18)) }, function (_, i) {
+      return { x: Math.random() * lebar, y: Math.random() * tinggi, r: 0.5 + Math.random() * 1.3, v: 4 + Math.random() * 10, f: Math.random() * 6.3, w: i % 5 ? '#BFE0FF' : '#FFB45C' };
+    });
+    gambar(0);
+  }
+  function gambar(t) {
+    g.clearRect(0, 0, lebar, tinggi);
+    titik.forEach(function (p) {
+      const y = tinggi - (((tinggi - p.y) + t / 1000 * p.v) % tinggi);
+      g.globalAlpha = 0.25 + 0.6 * Math.abs(Math.sin(t / 1400 + p.f));
+      g.fillStyle = p.w;
+      g.beginPath();
+      g.arc(p.x, y, p.r, 0, 6.3);
+      g.fill();
+    });
+  }
+  function putar(t) { gambar(t); jalan = requestAnimationFrame(putar); }
+  function atur() {
+    cancelAnimationFrame(jalan);
+    if (terlihat && !tenang.matches && !document.hidden) jalan = requestAnimationFrame(putar);
+  }
+  ukur();
+  let ukuran;
+  addEventListener('resize', function () { clearTimeout(ukuran); ukuran = setTimeout(function () { if (kanvas.clientWidth !== lebar || kanvas.clientHeight !== tinggi) ukur(); }, 150); });
+  if ('IntersectionObserver' in window) new IntersectionObserver(function (e) { terlihat = e[0].isIntersecting; atur(); }).observe(kanvas);
+  document.addEventListener('visibilitychange', atur);
+  tenang.addEventListener('change', atur);
+  atur();
 })();
